@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#f7f7f6"/>
+  <path d="M0 0h800v800H0z" fill="none" stroke="#e2e2e0" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <rect x="220" y="250" width="360" height="300" fill="white" stroke="#111111" stroke-width="8"/>
+  <path d="M220 430l100-100 80 80 70-70 110 110" fill="none" stroke="#111111" stroke-width="8"/>
+  <circle cx="490" cy="330" r="30" fill="#e9e9e7" stroke="#111111" stroke-width="6"/>
+</g>
+  <text x="400" y="755" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#222">AQUAFORM</text>
+</svg>

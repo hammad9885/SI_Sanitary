@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#f7f7f6"/>
+  <path d="M0 0h800v800H0z" fill="none" stroke="#e2e2e0" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M220 230h360" stroke="#111111" stroke-width="12" stroke-linecap="round"/>
+    <path d="M270 230v330c0 25 20 45 45 45h170c25 0 45-20 45-45V230" fill="white" stroke="#111111" stroke-width="8"/>
+    <path d="M270 470h260M270 520h260" stroke="#111111" stroke-width="4"/>
+    <path d="M220 210v40M580 210v40" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="755" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#222">TOWEL</text>
+</svg>

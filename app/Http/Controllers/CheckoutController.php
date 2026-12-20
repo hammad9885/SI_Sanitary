@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Setting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class CheckoutController extends Controller
+{
+    public function create(): Response
+    {
+        return Inertia::render('Checkout', [
+            'shippingFee' => (float) Setting::get('shipping_fee', '350'),
+            'freeShipping' => (float) Setting::get('free_shipping_threshold', '25000'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:30'],
+            'address' => ['required', 'string', 'max:500'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'postal_code' => ['nullable', 'string', 'max:20'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.id' => ['required', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $products = Product::active()
+            ->whereIn('id', collect($validated['items'])->pluck('id'))
+            ->get()
+            ->keyBy('id');
+
+        $lines = collect($validated['items'])->map(function (array $item) use ($products) {
+            $product = $products->get($item['id']);
+            abort_if(! $product, 422, 'One of the selected products is no longer available.');
+
+            return [
+                'product' => $product,
+                'quantity' => (int) $item['quantity'],
+            ];
+        });
+
+        $subtotal = $lines->sum(fn (array $line) => (float) $line['product']->price * $line['quantity']);
+        $freeShipping = (float) Setting::get('free_shipping_threshold', '25000');
+        $shipping = $subtotal >= $freeShipping ? 0 : (float) Setting::get('shipping_fee', '350');
+        $total = $subtotal + $shipping;
+
+        $order = Order::create([
+            'order_number' => 'AF-'.strtoupper(bin2hex(random_bytes(16))),
+            'customer_name' => $validated['customer_name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'address' => $validated['address'],
+            'city' => $validated['city'] ?? null,
+            'postal_code' => $validated['postal_code'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+            'total' => $total,
+            'status' => 'pending',
+        ]);
+
+        foreach ($lines as $line) {
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $line['product']->id,
+                'name' => $line['product']->name,
+                'price' => $line['product']->price,
+                'quantity' => $line['quantity'],
+                'image' => $line['product']->image,
+            ]);
+        }
+
+        // Only the browser that placed this order may open its confirmation page.
+        $request->session()->put('recent_order_number', $order->order_number);
+
+        return redirect()->route('order.success', $order->order_number);
+    }
+
+    public function success(Request $request, string $number): Response
+    {
+        $order = Order::where('order_number', $number)->firstOrFail();
+
+        $placedHere = $request->session()->get('recent_order_number') === $number;
+        $belongsToCustomer = Auth::guard('customer')->check()
+            && Auth::guard('customer')->user()->email === $order->email;
+
+        abort_unless($placedHere || $belongsToCustomer, 404);
+
+        return Inertia::render('OrderSuccess', ['order' => $order->load('items')]);
+    }
+}

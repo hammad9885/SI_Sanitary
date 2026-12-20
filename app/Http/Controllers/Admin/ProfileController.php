@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ProfileController extends Controller
+{
+    public function edit(): Response
+    {
+        return Inertia::render('admin/Profile', [
+            'admin' => auth()->user()->only(['name', 'email']),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $rules = [
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ];
+
+        if ($request->filled('password')) {
+            $rules['current_password'] = ['required', 'string', Rule::currentPassword()];
+        }
+
+        $data = $request->validate($rules);
+
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+
+        if (! empty($data['password'])) {
+            $user->password = Hash::make($data['password']);
+        }
+
+        $user->save();
+
+        // Older admin sessions now fail the password hash check on their next request.
+        $request->session()->put('password_hash_web', $user->getAuthPassword());
+
+        return back()->with('success', 'Admin profile updated.');
+    }
+}

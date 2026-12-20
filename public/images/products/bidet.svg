@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#f7f7f6"/>
+  <path d="M0 0h800v800H0z" fill="none" stroke="#e2e2e0" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M280 350h240l-20 250c-5 55-45 90-100 90s-95-35-100-90z" fill="white" stroke="#111111" stroke-width="8"/>
+    <ellipse cx="400" cy="350" rx="120" ry="38" fill="#e9e9e7" stroke="#111111" stroke-width="8"/>
+    <path d="M520 300c40 0 60 25 60 60v180" fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+    <path d="M340 700v30M460 700v30" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="755" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#222">BIDET</text>
+</svg>

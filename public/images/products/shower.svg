@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#f7f7f6"/>
+  <path d="M0 0h800v800H0z" fill="none" stroke="#e2e2e0" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M200 130h400" stroke="#111111" stroke-width="12" stroke-linecap="round"/>
+    <path d="M400 130v120" stroke="#111111" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="400" cy="300" r="75" fill="#e9e9e7" stroke="#111111" stroke-width="10"/>
+    <path d="M345 360v35M375 372v40M405 372v40M435 360v35M360 335l-10 35M440 335l10 35" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+    <path d="M250 80v50M550 80v50" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="755" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#222">SHOWER</text>
+</svg>

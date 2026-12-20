@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#f7f7f6"/>
+  <path d="M0 0h800v800H0z" fill="none" stroke="#e2e2e0" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 245h200v95c0 35 20 60 55 90 42 36 65 78 65 130 0 70-55 120-140 120H320c-85 0-140-50-140-120 0-52 23-94 65-130 35-30 55-55 55-90z" fill="white" stroke="#111111" stroke-width="8"/>
+    <path d="M300 245h200v95H300z" fill="#e9e9e7" stroke="#111111" stroke-width="8"/>
+    <path d="M280 680h240M340 720h120" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+    <path d="M500 245h70v70h-70z" fill="white" stroke="#111111" stroke-width="8"/>
+    <path d="M535 315v45" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="755" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#222">TOILET</text>
+</svg>

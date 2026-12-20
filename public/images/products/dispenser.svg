@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#f7f7f6"/>
+  <path d="M0 0h800v800H0z" fill="none" stroke="#e2e2e0" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="320" y="280" width="160" height="390" rx="18" fill="white" stroke="#111111" stroke-width="8"/>
+    <path d="M335 390h130" stroke="#111111" stroke-width="8"/>
+    <path d="M370 430v60h60v-60" fill="#e9e9e7" stroke="#111111" stroke-width="6"/>
+    <path d="M400 280V180" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+    <path d="M350 180h100" stroke="#111111" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="755" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" letter-spacing="8" fill="#222">DISPENSER</text>
+</svg>

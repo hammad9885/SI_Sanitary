@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Category;
+use App\Models\NavigationItem;
+use App\Models\Page;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Middleware;
+
+class HandleInertiaRequests extends Middleware
+{
+    /** The root template that's loaded on the first page visit. */
+    protected $rootView = 'app';
+
+    public function version(Request $request): ?string
+    {
+        return parent::version($request);
+    }
+
+    /** @return array<string, mixed> */
+    public function share(Request $request): array
+    {
+        return [
+            ...parent::share($request),
+            'name' => Setting::get('site_name', config('app.name', 'Laravel')),
+            'site' => fn () => Setting::allValues(),
+            'navigation' => fn () => NavigationItem::tree(),
+            'categories' => fn () => Category::active()->ordered()->get(),
+            'footerPages' => fn () => Page::where('is_active', true)
+                ->where('show_in_footer', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'title', 'slug']),
+            'flash' => fn () => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+                'status' => $request->session()->get('status'),
+            ],
+            // Admin identity is only ever shared inside the hidden admin area.
+            'auth' => fn () => [
+                'user' => $request->is('admin', 'admin/*') ? $request->user() : null,
+            ],
+            'customer' => fn () => Auth::guard('customer')->user()?->only(['id', 'name', 'email', 'phone']),
+        ];
+    }
+}
