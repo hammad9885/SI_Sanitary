@@ -27,6 +27,7 @@ function Hero({ slides, site }: { slides: Slider[]; site: Record<string, string>
                 <div className="container-site relative z-10 py-24">
                     <p className="eyebrow mb-6 text-white/50">{site.hero_badge}</p>
                     <h1 className="display-title max-w-4xl text-5xl md:text-7xl">{site.hero_title}</h1>
+                    {site.hero_subtitle && <p className="mt-4 text-base leading-7 text-white/80 md:text-lg">{site.hero_subtitle}</p>}
                     <p className="mt-6 max-w-xl text-sm leading-7 text-white/60">{site.hero_description}</p>
                     <div className="mt-9 flex flex-wrap gap-3">
                         <Link href={site.hero_primary_link || '/shop'} className="btn btn-light">{site.hero_primary_text || 'Explore'}</Link>
@@ -54,6 +55,7 @@ function Hero({ slides, site }: { slides: Slider[]; site: Record<string, string>
                 <div key={slide.id} className="fade-in max-w-3xl">
                     <p className="eyebrow mb-6 text-white/50">{slide.subtitle || site.hero_badge}</p>
                     <h1 className="display-title text-5xl md:text-7xl">{slide.title}</h1>
+                    {site.hero_subtitle && <p className="mt-4 text-base leading-7 text-white/80 md:text-lg">{site.hero_subtitle}</p>}
                     {slide.description && <p className="mt-6 max-w-lg text-sm leading-7 text-white/65">{slide.description}</p>}
                     <div className="mt-9 flex flex-wrap gap-3">
                         <Link href={slide.cta_link || '/shop'} className="btn btn-light">{slide.cta_text || 'Shop now'}</Link>

@@ -24,6 +24,8 @@ export default function ForgotPassword() {
                         type="email"
                         autoFocus
                         autoComplete="email"
+                        required
+                        maxLength={150}
                         className={`field ${form.errors.email ? 'field-error' : ''}`}
                         value={form.data.email}
                         onChange={(event) => form.setData('email', event.target.value)}

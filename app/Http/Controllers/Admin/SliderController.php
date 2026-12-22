@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Slider;
+use App\Support\Html;
 use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,7 +63,11 @@ class SliderController extends Controller
             'subtitle' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:600'],
             'cta_text' => ['nullable', 'string', 'max:60'],
-            'cta_link' => ['nullable', 'string', 'max:200'],
+            'cta_link' => ['nullable', 'string', 'max:200', function ($attribute, $value, $fail) {
+                if ($value !== null && $value !== '' && ! Html::safeUrl((string) $value)) {
+                    $fail('Use an internal path or an http(s), mailto: or tel: link.');
+                }
+            }],
             'image' => ['nullable', 'image', 'max:4096'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
             'is_active' => ['sometimes', 'boolean'],

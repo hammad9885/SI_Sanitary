@@ -56,6 +56,13 @@ export default function Account({ customer, orders, site, flash }: Props) {
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
+                                form.clearErrors();
+
+                                if (form.data.password !== form.data.password_confirmation) {
+                                    form.setError('password_confirmation', 'The password confirmation does not match.');
+                                    return;
+                                }
+
                                 form.put('/account', {
                                     preserveScroll: true,
                                     onSuccess: () => {
@@ -68,10 +75,10 @@ export default function Account({ customer, orders, site, flash }: Props) {
                             className="space-y-5"
                         >
                             <Field label="Full name" error={form.errors.name}>
-                                <input className="field" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+                                <input required maxLength={100} className="field" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
                             </Field>
                             <Field label="Email" error={form.errors.email}>
-                                <input type="email" className="field" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                                <input type="email" required maxLength={150} className="field" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
                             </Field>
                             <Field label="Phone">
                                 <input className="field" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} placeholder="+92 300 1234567" />
@@ -84,10 +91,10 @@ export default function Account({ customer, orders, site, flash }: Props) {
                                         <input type="password" className="field" value={form.data.current_password} onChange={(e) => form.setData('current_password', e.target.value)} />
                                     </Field>
                                     <Field label="New password" error={form.errors.password}>
-                                        <input type="password" className="field" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
+                                        <input type="password" minLength={8} className="field" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
                                     </Field>
                                     <Field label="Confirm password">
-                                        <input type="password" className="field" value={form.data.password_confirmation} onChange={(e) => form.setData('password_confirmation', e.target.value)} />
+                                        <input type="password" minLength={8} className="field" value={form.data.password_confirmation} onChange={(e) => form.setData('password_confirmation', e.target.value)} />
                                     </Field>
                                 </div>
                             </div>

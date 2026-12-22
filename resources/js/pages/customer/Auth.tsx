@@ -31,6 +31,8 @@ function PasswordInput({
     autoComplete,
     invalid = false,
     autoFocus = false,
+    required = false,
+    minLength,
     name,
 }: {
     value: string;
@@ -39,6 +41,8 @@ function PasswordInput({
     autoComplete: string;
     invalid?: boolean;
     autoFocus?: boolean;
+    required?: boolean;
+    minLength?: number;
     name: string;
 }) {
     const [visible, setVisible] = useState(false);
@@ -49,6 +53,8 @@ function PasswordInput({
                 type={visible ? 'text' : 'password'}
                 autoComplete={autoComplete}
                 autoFocus={autoFocus}
+                required={required}
+                minLength={minLength}
                 className={`field pr-11 ${invalid ? 'field-error' : ''}`}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
@@ -87,6 +93,13 @@ export default function CustomerAuth({ mode, site }: Props) {
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        form.clearErrors();
+
+        if (isRegister && form.data.password !== form.data.password_confirmation) {
+            form.setError('password_confirmation', 'The password confirmation does not match.');
+            return;
+        }
+
         form.post(isRegister ? '/register' : '/login', { preserveScroll: true });
     };
 
@@ -121,6 +134,8 @@ export default function CustomerAuth({ mode, site }: Props) {
                         <Field label="Full name" error={form.errors.name}>
                             <input
                                 autoFocus
+                                required
+                                maxLength={100}
                                 className={`field ${form.errors.name ? 'field-error' : ''}`}
                                 value={form.data.name}
                                 onChange={(event) => form.setData('name', event.target.value)}
@@ -143,6 +158,8 @@ export default function CustomerAuth({ mode, site }: Props) {
                         type="email"
                         autoComplete="email"
                         autoFocus={!isRegister}
+                        required
+                        maxLength={150}
                         className={`field ${form.errors.email ? 'field-error' : ''}`}
                         value={form.data.email}
                         onChange={(event) => form.setData('email', event.target.value)}
@@ -157,6 +174,8 @@ export default function CustomerAuth({ mode, site }: Props) {
                         onChange={(value) => form.setData('password', value)}
                         autoComplete={isRegister ? 'new-password' : 'current-password'}
                         invalid={!! form.errors.password}
+                        required
+                        minLength={isRegister ? 8 : undefined}
                         placeholder={isRegister ? 'At least 8 characters' : '••••••••'}
                     />
                 </Field>
@@ -169,6 +188,8 @@ export default function CustomerAuth({ mode, site }: Props) {
                             onChange={(value) => form.setData('password_confirmation', value)}
                             autoComplete="new-password"
                             invalid={!! form.errors.password_confirmation}
+                            required
+                            minLength={8}
                             placeholder="Repeat your password"
                         />
                     </Field>

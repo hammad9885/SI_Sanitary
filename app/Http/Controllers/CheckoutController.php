@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -57,7 +58,13 @@ class CheckoutController extends Controller
         $shipping = $subtotal >= $freeShipping ? 0 : (float) Setting::get('shipping_fee', '350');
         $total = $subtotal + $shipping;
 
+        // Link to the signed-in customer, or to an existing account with this email.
+        // Guest orders with an unregistered email stay tied to the placing browser only.
+        $customerId = Auth::guard('customer')->id()
+            ?? Customer::where('email', $validated['email'])->value('id');
+
         $order = Order::create([
+            'customer_id' => $customerId,
             'order_number' => 'AF-'.strtoupper(bin2hex(random_bytes(16))),
             'customer_name' => $validated['customer_name'],
             'email' => $validated['email'],
@@ -95,7 +102,8 @@ class CheckoutController extends Controller
 
         $placedHere = $request->session()->get('recent_order_number') === $number;
         $belongsToCustomer = Auth::guard('customer')->check()
-            && Auth::guard('customer')->user()->email === $order->email;
+            && $order->customer_id !== null
+            && $order->customer_id === Auth::guard('customer')->id();
 
         abort_unless($placedHere || $belongsToCustomer, 404);
 

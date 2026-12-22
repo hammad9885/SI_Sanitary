@@ -44,7 +44,7 @@ class AuthController extends Controller
         Auth::logout();
 
         // Keep any customer session in the same browser alive; only this guard ends.
-        $request->session()->forget('password_hash_web');
+        $request->session()->forget('password_hash_web', 'recent_order_number');
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 

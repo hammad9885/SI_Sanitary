@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,7 +22,7 @@ class AccountController extends Controller
 
         return Inertia::render('customer/Account', [
             'customer' => $customer->only(['id', 'name', 'email', 'phone', 'created_at']),
-            'orders' => Order::where('email', $customer->email)
+            'orders' => Order::where('customer_id', $customer->id)
                 ->latest()
                 ->get(['id', 'order_number', 'total', 'status', 'created_at']),
         ]);
@@ -45,16 +46,14 @@ class AccountController extends Controller
 
         $data = $request->validate($rules);
 
-        if ($data['email'] !== $customer->email) {
-            Order::where('email', $customer->email)->update(['email' => $data['email']]);
-        }
-
         $customer->name = $data['name'];
         $customer->email = $data['email'];
         $customer->phone = $data['phone'] ?? null;
 
         if (! empty($data['password'])) {
             $customer->password = Hash::make($data['password']);
+            // Old remember-me cookies must not survive a password change.
+            $customer->remember_token = Str::random(60);
         }
 
         $customer->save();

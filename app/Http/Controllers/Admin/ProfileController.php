@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -40,6 +41,8 @@ class ProfileController extends Controller
 
         if (! empty($data['password'])) {
             $user->password = Hash::make($data['password']);
+            // Old remember-me cookies must not survive a password change.
+            $user->remember_token = Str::random(60);
         }
 
         $user->save();

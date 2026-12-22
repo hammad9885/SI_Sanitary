@@ -22,6 +22,13 @@ export default function ResetPassword({ token, email }: Props) {
             <form
                 onSubmit={(event: FormEvent) => {
                     event.preventDefault();
+                    form.clearErrors();
+
+                    if (form.data.password !== form.data.password_confirmation) {
+                        form.setError('password_confirmation', 'The password confirmation does not match.');
+                        return;
+                    }
+
                     form.post('/reset-password', { preserveScroll: true });
                 }}
                 className="space-y-5"
@@ -42,6 +49,8 @@ export default function ResetPassword({ token, email }: Props) {
                         type="password"
                         autoFocus
                         autoComplete="new-password"
+                        required
+                        minLength={8}
                         className={`field ${form.errors.password ? 'field-error' : ''}`}
                         value={form.data.password}
                         onChange={(event) => form.setData('password', event.target.value)}
@@ -53,6 +62,8 @@ export default function ResetPassword({ token, email }: Props) {
                     <input
                         type="password"
                         autoComplete="new-password"
+                        required
+                        minLength={8}
                         className={`field ${form.errors.password_confirmation ? 'field-error' : ''}`}
                         value={form.data.password_confirmation}
                         onChange={(event) => form.setData('password_confirmation', event.target.value)}

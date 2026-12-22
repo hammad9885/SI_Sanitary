@@ -44,6 +44,8 @@ export default function AdminLogin({ flash }: SharedProps) {
                                 <input
                                     type="email"
                                     autoFocus
+                                    required
+                                    maxLength={150}
                                     className={`field ${form.errors.email ? 'field-error' : ''}`}
                                     value={form.data.email}
                                     onChange={(event) => form.setData('email', event.target.value)}
@@ -53,6 +55,7 @@ export default function AdminLogin({ flash }: SharedProps) {
                             <Field label="Password" error={form.errors.password}>
                                 <input
                                     type="password"
+                                    required
                                     className={`field ${form.errors.password ? 'field-error' : ''}`}
                                     value={form.data.password}
                                     onChange={(event) => form.setData('password', event.target.value)}

@@ -7,7 +7,9 @@ type Props = SharedProps & { page: ContentPage };
 export default function ContentPageView({ page, footerPages, site }: Props) {
     return (
         <PublicLayout>
-            <Head title={page.title} />
+            <Head title={page.title}>
+                <meta name="description" content={page.meta_description || ''} />
+            </Head>
             <div className="border-b border-line bg-smoke">
                 <div className="container-site py-14 md:py-20">
                     <p className="eyebrow mb-4 text-neutral-400">{site.site_name}</p>

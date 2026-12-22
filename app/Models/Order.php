@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property float $total
  */
 #[Fillable([
-    'order_number', 'customer_name', 'email', 'phone', 'address', 'city',
+    'customer_id', 'order_number', 'customer_name', 'email', 'phone', 'address', 'city',
     'postal_code', 'notes', 'subtotal', 'shipping', 'total', 'status',
 ])]
 class Order extends Model
