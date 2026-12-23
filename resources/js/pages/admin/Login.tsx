@@ -36,7 +36,7 @@ export default function AdminLogin({ flash }: SharedProps) {
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
-                                form.post('/admin/login');
+                                form.post('/AuthAdmin/Login');
                             }}
                             className="space-y-5"
                         >
@@ -72,7 +72,7 @@ export default function AdminLogin({ flash }: SharedProps) {
                         </form>
 
                         <p className="mt-8 text-center text-[11px] text-neutral-400">
-                            This page is only accessible at <span className="font-semibold text-neutral-600">/admin</span>
+                            This page is only accessible at <span className="font-semibold text-neutral-600">/AuthAdmin/Login</span>
                         </p>
                     </div>
                 </div>

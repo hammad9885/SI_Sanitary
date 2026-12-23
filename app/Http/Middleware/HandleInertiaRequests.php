@@ -40,7 +40,7 @@ class HandleInertiaRequests extends Middleware
             ],
             // Admin identity is only ever shared inside the hidden admin area.
             'auth' => fn () => [
-                'user' => $request->is('admin', 'admin/*') ? $request->user() : null,
+                'user' => $request->is('AuthAdmin', 'AuthAdmin/*') ? $request->user() : null,
             ],
             'customer' => fn () => Auth::guard('customer')->user()?->only(['id', 'name', 'email', 'phone']),
         ];

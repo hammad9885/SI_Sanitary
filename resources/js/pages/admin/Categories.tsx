@@ -48,9 +48,9 @@ export default function Categories({ categories }: Props) {
         event.preventDefault();
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
         if (editing) {
-            form.put(`/admin/categories/${editing.id}`, options);
+            form.put(`/AuthAdmin/categories/${editing.id}`, options);
         } else {
-            form.post('/admin/categories', options);
+            form.post('/AuthAdmin/categories', options);
         }
     };
 
@@ -121,7 +121,7 @@ export default function Categories({ categories }: Props) {
                 <p className="text-sm text-neutral-600">Delete <strong>{confirm?.name}</strong>? Products in this category will remain but become uncategorised.</p>
                 <div className="mt-6 flex justify-end gap-3">
                     <button type="button" onClick={() => setConfirm(null)} className="btn btn-outline btn-sm">Cancel</button>
-                    <button type="button" onClick={() => { if (confirm) router.delete(`/admin/categories/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
+                    <button type="button" onClick={() => { if (confirm) router.delete(`/AuthAdmin/categories/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
                 </div>
             </Modal>
         </AdminLayout>

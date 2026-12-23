@@ -26,9 +26,9 @@ export default function Inquiries({ inquiries }: Props) {
                                 <td>
                                     <div className="flex justify-end gap-2">
                                         {!item.is_read && (
-                                            <button type="button" onClick={() => router.post(`/admin/inquiries/${item.id}/read`, {}, { preserveScroll: true })} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase hover:border-ink">Mark read</button>
+                                            <button type="button" onClick={() => router.post(`/AuthAdmin/inquiries/${item.id}/read`, {}, { preserveScroll: true })} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase hover:border-ink">Mark read</button>
                                         )}
-                                        <button type="button" onClick={() => { if (window.confirm('Delete this message?')) router.delete(`/admin/inquiries/${item.id}`, { preserveScroll: true }); }} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase text-red-700 hover:border-red-700">Delete</button>
+                                        <button type="button" onClick={() => { if (window.confirm('Delete this message?')) router.delete(`/AuthAdmin/inquiries/${item.id}`, { preserveScroll: true }); }} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase text-red-700 hover:border-red-700">Delete</button>
                                     </div>
                                 </td>
                             </tr>

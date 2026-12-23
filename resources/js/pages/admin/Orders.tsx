@@ -21,7 +21,7 @@ export default function Orders({ orders, statuses, filters, site }: Props) {
     useEffect(() => setSearch(filters.q), [filters.q]);
 
     const filter = (next: { status?: string; q?: string }) => {
-        router.get('/admin/orders', { status: next.status ?? status, q: next.q ?? search }, { preserveState: true, preserveScroll: true });
+        router.get('/AuthAdmin/orders', { status: next.status ?? status, q: next.q ?? search }, { preserveState: true, preserveScroll: true });
     };
 
     const openStatus = (order: Order) => {
@@ -33,7 +33,7 @@ export default function Orders({ orders, statuses, filters, site }: Props) {
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (!editing) return;
-        form.put(`/admin/orders/${editing.id}`, {
+        form.put(`/AuthAdmin/orders/${editing.id}`, {
             preserveScroll: true,
             onSuccess: () => setEditing(null),
         });
@@ -68,7 +68,7 @@ export default function Orders({ orders, statuses, filters, site }: Props) {
                                 <td><StatusPill status={order.status} /></td>
                                 <td>
                                     <div className="flex justify-end gap-2">
-                                        <Link href={`/admin/orders/${order.id}`} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase hover:border-ink">View</Link>
+                                        <Link href={`/AuthAdmin/orders/${order.id}`} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase hover:border-ink">View</Link>
                                         <button type="button" onClick={() => openStatus(order)} className="border border-neutral-300 px-3 py-1.5 text-[10px] tracking-wider uppercase hover:border-ink">Status</button>
                                     </div>
                                 </td>

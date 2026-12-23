@@ -71,7 +71,7 @@ export default function OrderDetail({ order, statuses, site }: Props) {
                         <p className="eyebrow mb-3 text-neutral-400">Current status</p>
                         <StatusPill status={order.status} />
                         <form
-                            onSubmit={(e) => { e.preventDefault(); form.put(`/admin/orders/${order.id}`, { preserveScroll: true }); }}
+                            onSubmit={(e) => { e.preventDefault(); form.put(`/AuthAdmin/orders/${order.id}`, { preserveScroll: true }); }}
                             className="mt-5 space-y-4"
                         >
                             <Field label="Change status">
@@ -83,7 +83,7 @@ export default function OrderDetail({ order, statuses, site }: Props) {
                         </form>
                     </section>
 
-                    <Link href="/admin/orders" className="btn btn-outline btn-sm w-full">← Back to orders</Link>
+                    <Link href="/AuthAdmin/orders" className="btn btn-outline btn-sm w-full">← Back to orders</Link>
                 </div>
             </div>
         </AdminLayout>

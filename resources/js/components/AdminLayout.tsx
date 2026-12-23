@@ -6,26 +6,26 @@ const groups = [
     {
         label: 'Overview',
         links: [
-            ['/admin/dashboard', 'Dashboard'],
-            ['/admin/orders', 'Orders'],
-            ['/admin/inquiries', 'Messages'],
+            ['/AuthAdmin/dashboard', 'Dashboard'],
+            ['/AuthAdmin/orders', 'Orders'],
+            ['/AuthAdmin/inquiries', 'Messages'],
         ],
     },
     {
         label: 'Website',
         links: [
-            ['/admin/navigation', 'Menu & Navigation'],
-            ['/admin/sliders', 'Hero Sliders'],
-            ['/admin/categories', 'Categories'],
-            ['/admin/products', 'Products'],
-            ['/admin/pages', 'Pages'],
-            ['/admin/settings', 'Site Settings'],
+            ['/AuthAdmin/navigation', 'Menu & Navigation'],
+            ['/AuthAdmin/sliders', 'Hero Sliders'],
+            ['/AuthAdmin/categories', 'Categories'],
+            ['/AuthAdmin/products', 'Products'],
+            ['/AuthAdmin/pages', 'Pages'],
+            ['/AuthAdmin/settings', 'Site Settings'],
         ],
     },
     {
         label: 'Account',
         links: [
-            ['/admin/profile', 'Profile'],
+            ['/AuthAdmin/profile', 'Profile'],
         ],
     },
 ];
@@ -64,7 +64,7 @@ export default function AdminLayout({
                             <p className="eyebrow mb-3 px-2 text-white/30">{group.label}</p>
                             <ul className="space-y-1">
                                 {group.links.map(([href, label]) => {
-                                    const active = href === url || (href !== '/admin/dashboard' && url.startsWith(href));
+                                    const active = href === url || (href !== '/AuthAdmin/dashboard' && url.startsWith(href));
                                     return (
                                         <li key={href}>
                                             <Link
@@ -91,7 +91,7 @@ export default function AdminLayout({
                             <p className="truncate text-[10px] text-white/40">{auth.user?.email}</p>
                         </div>
                     </div>
-                    <button type="button" onClick={() => router.post('/admin/logout')} className="w-full border border-white/20 px-3 py-2 text-[11px] tracking-wider uppercase text-white/60 hover:border-white hover:text-white">
+                    <button type="button" onClick={() => router.post('/AuthAdmin/logout')} className="w-full border border-white/20 px-3 py-2 text-[11px] tracking-wider uppercase text-white/60 hover:border-white hover:text-white">
                         Log out
                     </button>
                 </div>

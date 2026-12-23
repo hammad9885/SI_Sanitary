@@ -14,12 +14,12 @@ type Props = SharedProps & {
 
 export default function Dashboard({ stats, recentOrders, recentInquiries, lowStock, adminName, site }: Props) {
     const cards = [
-        ['Products', stats.products, '/admin/products'],
-        ['Categories', stats.categories, '/admin/categories'],
-        ['Orders', stats.orders, '/admin/orders'],
-        ['Revenue', formatMoney(stats.revenue, site.currency || 'PKR'), '/admin/orders'],
-        ['Pending orders', stats.pending, '/admin/orders?status=pending'],
-        ['Unread messages', stats.unread, '/admin/inquiries'],
+        ['Products', stats.products, '/AuthAdmin/products'],
+        ['Categories', stats.categories, '/AuthAdmin/categories'],
+        ['Orders', stats.orders, '/AuthAdmin/orders'],
+        ['Revenue', formatMoney(stats.revenue, site.currency || 'PKR'), '/AuthAdmin/orders'],
+        ['Pending orders', stats.pending, '/AuthAdmin/orders?status=pending'],
+        ['Unread messages', stats.unread, '/AuthAdmin/inquiries'],
     ] as const;
 
     return (
@@ -40,7 +40,7 @@ export default function Dashboard({ stats, recentOrders, recentInquiries, lowSto
                 <section className="admin-card">
                     <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
                         <h2 className="text-sm font-semibold">Recent orders</h2>
-                        <Link href="/admin/orders" className="text-[10px] font-semibold tracking-wider uppercase link-underline">View all</Link>
+                        <Link href="/AuthAdmin/orders" className="text-[10px] font-semibold tracking-wider uppercase link-underline">View all</Link>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="admin-table">
@@ -49,7 +49,7 @@ export default function Dashboard({ stats, recentOrders, recentInquiries, lowSto
                                 {recentOrders.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-neutral-400">No orders yet.</td></tr>}
                                 {recentOrders.map((order) => (
                                     <tr key={order.id}>
-                                        <td><Link href={`/admin/orders/${order.id}`} className="font-medium link-underline">{order.order_number}</Link></td>
+                                        <td><Link href={`/AuthAdmin/orders/${order.id}`} className="font-medium link-underline">{order.order_number}</Link></td>
                                         <td>{order.customer_name}</td>
                                         <td>{formatMoney(order.total, site.currency || 'PKR')}</td>
                                         <td><StatusPill status={order.status} /></td>
@@ -65,7 +65,7 @@ export default function Dashboard({ stats, recentOrders, recentInquiries, lowSto
                     <section className="admin-card">
                         <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
                             <h2 className="text-sm font-semibold">Latest messages</h2>
-                            <Link href="/admin/inquiries" className="text-[10px] font-semibold tracking-wider uppercase link-underline">View all</Link>
+                            <Link href="/AuthAdmin/inquiries" className="text-[10px] font-semibold tracking-wider uppercase link-underline">View all</Link>
                         </div>
                         <div className="divide-y divide-neutral-100">
                             {recentInquiries.length === 0 && <p className="px-5 py-8 text-center text-xs text-neutral-400">No messages yet.</p>}
@@ -88,7 +88,7 @@ export default function Dashboard({ stats, recentOrders, recentInquiries, lowSto
                         <div className="divide-y divide-neutral-100">
                             {lowStock.length === 0 && <p className="px-5 py-8 text-center text-xs text-neutral-400">All products are well stocked.</p>}
                             {lowStock.map((item) => (
-                                <Link key={item.id} href="/admin/products" className="flex items-center justify-between px-5 py-3 text-xs hover:bg-neutral-50">
+                                <Link key={item.id} href="/AuthAdmin/products" className="flex items-center justify-between px-5 py-3 text-xs hover:bg-neutral-50">
                                     <span className="truncate">{item.name}</span>
                                     <span className="ml-3 font-semibold text-amber-700">{item.stock} left</span>
                                 </Link>

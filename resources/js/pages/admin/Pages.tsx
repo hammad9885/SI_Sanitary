@@ -43,8 +43,8 @@ export default function Pages({ pages }: Props) {
     const submit = (event: FormEvent) => {
         event.preventDefault();
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
-        if (editing) form.put(`/admin/pages/${editing.id}`, options);
-        else form.post('/admin/pages', options);
+        if (editing) form.put(`/AuthAdmin/pages/${editing.id}`, options);
+        else form.post('/AuthAdmin/pages', options);
     };
 
     return (
@@ -112,7 +112,7 @@ export default function Pages({ pages }: Props) {
                 <p className="text-sm text-neutral-600">Delete <strong>{confirm?.title}</strong>? Links to this page will stop working.</p>
                 <div className="mt-6 flex justify-end gap-3">
                     <button type="button" onClick={() => setConfirm(null)} className="btn btn-outline btn-sm">Cancel</button>
-                    <button type="button" onClick={() => { if (confirm) router.delete(`/admin/pages/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
+                    <button type="button" onClick={() => { if (confirm) router.delete(`/AuthAdmin/pages/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
                 </div>
             </Modal>
         </AdminLayout>

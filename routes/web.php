@@ -57,9 +57,10 @@ Route::middleware(['customer.auth', 'password.check:customer'])->group(function 
 
 /* --------------------------- Hidden admin area --------------------------- */
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+Route::prefix('AuthAdmin')->name('admin.')->group(function () {
+    Route::get('/', fn () => redirect()->route('admin.login'));
+    Route::get('/Login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/Login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::middleware(['auth', 'password.check:web'])->group(function () {

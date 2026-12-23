@@ -61,12 +61,12 @@ export default function Navigation({ items, options }: Props) {
         form.transform(() => payload);
 
         if (editing) {
-            form.put(`/admin/navigation/${editing.id}`, {
+            form.put(`/AuthAdmin/navigation/${editing.id}`, {
                 preserveScroll: true,
                 onSuccess: () => setOpen(false),
             });
         } else {
-            form.post('/admin/navigation', {
+            form.post('/AuthAdmin/navigation', {
                 preserveScroll: true,
                 onSuccess: () => setOpen(false),
             });
@@ -74,7 +74,7 @@ export default function Navigation({ items, options }: Props) {
     };
 
     const move = (item: NavItem, direction: 'up' | 'down') => {
-        router.post(`/admin/navigation/reorder/${item.id}`, { direction }, { preserveScroll: true });
+        router.post(`/AuthAdmin/navigation/reorder/${item.id}`, { direction }, { preserveScroll: true });
     };
 
     const parents = options.filter((option) => option.parent_id === null && option.id !== editing?.id);
@@ -172,7 +172,7 @@ export default function Navigation({ items, options }: Props) {
                     <button
                         type="button"
                         onClick={() => {
-                            if (confirmDelete) router.delete(`/admin/navigation/${confirmDelete.id}`, { preserveScroll: true });
+                            if (confirmDelete) router.delete(`/AuthAdmin/navigation/${confirmDelete.id}`, { preserveScroll: true });
                             setConfirmDelete(null);
                         }}
                         className="btn btn-dark btn-sm"

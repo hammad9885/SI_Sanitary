@@ -14,7 +14,7 @@ export default function Profile({ admin }: Props) {
             <form
                 onSubmit={(event) => {
                     event.preventDefault();
-                    form.put('/admin/profile', {
+                    form.put('/AuthAdmin/profile', {
                         preserveScroll: true,
                         onSuccess: () => {
                             form.setData('current_password', '');

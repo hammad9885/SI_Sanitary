@@ -81,8 +81,8 @@ export default function Products({ products, categories, filters, site }: Props)
     const submit = (event: FormEvent) => {
         event.preventDefault();
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
-        if (editing) form.put(`/admin/products/${editing.id}`, options);
-        else form.post('/admin/products', options);
+        if (editing) form.put(`/AuthAdmin/products/${editing.id}`, options);
+        else form.post('/AuthAdmin/products', options);
     };
 
     return (
@@ -97,7 +97,7 @@ export default function Products({ products, categories, filters, site }: Props)
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
-                        router.get('/admin/products', { q: search }, { preserveState: true });
+                        router.get('/AuthAdmin/products', { q: search }, { preserveState: true });
                     }}
                     className="flex w-full max-w-sm gap-2"
                 >
@@ -253,7 +253,7 @@ export default function Products({ products, categories, filters, site }: Props)
                 <p className="text-sm text-neutral-600">Delete <strong>{confirm?.name}</strong>? This also removes its images from storage.</p>
                 <div className="mt-6 flex justify-end gap-3">
                     <button type="button" onClick={() => setConfirm(null)} className="btn btn-outline btn-sm">Cancel</button>
-                    <button type="button" onClick={() => { if (confirm) router.delete(`/admin/products/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
+                    <button type="button" onClick={() => { if (confirm) router.delete(`/AuthAdmin/products/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
                 </div>
             </Modal>
         </AdminLayout>

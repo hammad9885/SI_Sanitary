@@ -97,7 +97,7 @@ export default function Settings({ settings, site }: Props) {
                 id="settings-form"
                 onSubmit={(event) => {
                     event.preventDefault();
-                    form.put('/admin/settings', { preserveScroll: true });
+                    form.put('/AuthAdmin/settings', { preserveScroll: true });
                 }}
                 className="space-y-6"
             >

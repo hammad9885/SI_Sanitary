@@ -48,8 +48,8 @@ export default function Sliders({ sliders }: Props) {
     const submit = (event: FormEvent) => {
         event.preventDefault();
         const options = { preserveScroll: true, onSuccess: () => setOpen(false) };
-        if (editing) form.put(`/admin/sliders/${editing.id}`, options);
-        else form.post('/admin/sliders', options);
+        if (editing) form.put(`/AuthAdmin/sliders/${editing.id}`, options);
+        else form.post('/AuthAdmin/sliders', options);
     };
 
     return (
@@ -122,7 +122,7 @@ export default function Sliders({ sliders }: Props) {
                 <p className="text-sm text-neutral-600">Delete the slide <strong>{confirm?.title}</strong>?</p>
                 <div className="mt-6 flex justify-end gap-3">
                     <button type="button" onClick={() => setConfirm(null)} className="btn btn-outline btn-sm">Cancel</button>
-                    <button type="button" onClick={() => { if (confirm) router.delete(`/admin/sliders/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
+                    <button type="button" onClick={() => { if (confirm) router.delete(`/AuthAdmin/sliders/${confirm.id}`, { preserveScroll: true }); setConfirm(null); }} className="btn btn-dark btn-sm">Delete</button>
                 </div>
             </Modal>
         </AdminLayout>
