@@ -70,10 +70,6 @@ export default function AdminLogin({ flash }: SharedProps) {
                                 {form.processing ? 'Signing in...' : 'Sign in'}
                             </button>
                         </form>
-
-                        <p className="mt-8 text-center text-[11px] text-neutral-400">
-                            This page is only accessible at <span className="font-semibold text-neutral-600">/AuthAdmin/Login</span>
-                        </p>
                     </div>
                 </div>
             </div>
