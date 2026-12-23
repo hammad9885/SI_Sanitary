@@ -143,6 +143,24 @@ body {
     right: 0;
 }
 
+.no-header-link-border .nav-link::after {
+    content: none;
+}
+
+.no-header-link-border .mobile-nav-row {
+    border-bottom: 0;
+}
+
+.no-header-link-border .mobile-nav-children {
+    border-left: 0;
+}
+
+.footer-link-border .footer-link {
+    display: inline-block;
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+}
+
 .card-image {
     overflow: hidden;
     background: var(--color-smoke);

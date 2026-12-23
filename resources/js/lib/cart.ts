@@ -11,8 +11,8 @@ export type CartLine = {
     quantity: number;
 };
 
-const KEY = 'aquaform.cart';
-const EVENT = 'aquaform:cart-changed';
+const KEY = 'sirfantraders.cart';
+const EVENT = 'sirfantraders:cart-changed';
 
 export function readCart(): CartLine[] {
     if (typeof window === 'undefined') return [];

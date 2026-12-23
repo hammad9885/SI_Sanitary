@@ -5,7 +5,7 @@ import type { SharedProps } from '@/types';
 
 type Props = SharedProps & { settings: Record<string, string>; keys: string[] };
 
-type FieldType = 'text' | 'textarea' | 'url' | 'file' | 'number';
+type FieldType = 'text' | 'textarea' | 'url' | 'file' | 'number' | 'toggle';
 
 type SettingField = {
     key: string;
@@ -14,6 +14,7 @@ type SettingField = {
     group: string;
     hint?: string;
     wide?: boolean;
+    default?: string;
 };
 
 const fields: SettingField[] = [
@@ -28,6 +29,14 @@ const fields: SettingField[] = [
     },
     { key: 'tagline', label: 'Top bar tagline', type: 'text', group: 'Brand & identity' },
 
+    { key: 'header_topbar_show', label: 'Show top bar', type: 'toggle', group: 'Header', default: '1' },
+    { key: 'header_sticky', label: 'Sticky header', type: 'toggle', group: 'Header', default: '1' },
+    { key: 'header_border', label: 'Header bottom border', type: 'toggle', group: 'Header', default: '1' },
+    { key: 'header_link_border', label: 'Header link border', type: 'toggle', group: 'Header', default: '1' },
+    { key: 'header_search_show', label: 'Show search icon', type: 'toggle', group: 'Header', default: '1' },
+    { key: 'header_account_show', label: 'Show account icon', type: 'toggle', group: 'Header', default: '1' },
+    { key: 'header_cart_show', label: 'Show cart icon', type: 'toggle', group: 'Header', default: '1' },
+
     { key: 'hero_badge', label: 'Hero eyebrow', type: 'text', group: 'Home hero' },
     { key: 'hero_title', label: 'Hero title (fallback)', type: 'text', group: 'Home hero' },
     { key: 'hero_subtitle', label: 'Hero subtitle', type: 'text', group: 'Home hero' },
@@ -41,6 +50,17 @@ const fields: SettingField[] = [
     { key: 'about_title', label: 'About title', type: 'text', group: 'About section' },
     { key: 'about_text', label: 'About text', type: 'textarea', group: 'About section', wide: true },
     { key: 'about_image', label: 'About image', type: 'file', group: 'About section' },
+
+    { key: 'footer_shop_heading', label: 'Shop column heading', type: 'text', group: 'Footer', default: 'Shop' },
+    { key: 'footer_all_products_label', label: 'All products link label', type: 'text', group: 'Footer', default: 'All products' },
+    { key: 'footer_information_heading', label: 'Information column heading', type: 'text', group: 'Footer', default: 'Information' },
+    { key: 'footer_contact_link_label', label: 'Contact link label', type: 'text', group: 'Footer', default: 'Contact' },
+    { key: 'footer_get_in_touch_heading', label: 'Get in touch column heading', type: 'text', group: 'Footer', default: 'Get in touch' },
+    { key: 'footer_copyright_text', label: 'Copyright text', type: 'text', group: 'Footer', default: 'All rights reserved.' },
+    { key: 'footer_note', label: 'Footer bottom note', type: 'text', group: 'Footer', default: 'Designed in black & white. Built for everyday rituals.' },
+    { key: 'footer_link_border', label: 'Footer link borders', type: 'toggle', group: 'Footer', default: '0' },
+    { key: 'footer_bottom_border', label: 'Footer bottom bar border', type: 'toggle', group: 'Footer', default: '1' },
+    { key: 'social_link_border', label: 'Social link borders', type: 'toggle', group: 'Footer', default: '1' },
 
     { key: 'contact_email', label: 'Email', type: 'text', group: 'Contact & footer' },
     { key: 'contact_phone', label: 'Phone', type: 'text', group: 'Contact & footer' },
@@ -59,7 +79,7 @@ const fields: SettingField[] = [
 ];
 
 export default function Settings({ settings, site }: Props) {
-    const initial = Object.fromEntries(fields.map((field) => [field.key, settings[field.key] || ''])) as Record<string, string>;
+    const initial = Object.fromEntries(fields.map((field) => [field.key, settings[field.key] ?? field.default ?? ''])) as Record<string, string>;
     const form = useForm<Record<string, string | File | null>>(initial);
     const groups = Array.from(new Set(fields.map((field) => field.group)));
 
@@ -96,6 +116,15 @@ export default function Settings({ settings, site }: Props) {
                                                 value={String(form.data[field.key] || '')}
                                                 onChange={(e) => form.setData(field.key, e.target.value)}
                                             />
+                                        ) : field.type === 'toggle' ? (
+                                            <select
+                                                className="field"
+                                                value={String(form.data[field.key] || '') === '1' ? '1' : '0'}
+                                                onChange={(e) => form.setData(field.key, e.target.value)}
+                                            >
+                                                <option value="1">Yes</option>
+                                                <option value="0">No</option>
+                                            </select>
                                         ) : field.type === 'file' ? (
                                             <div>
                                                 {mediaUrl(site[field.key]) && (

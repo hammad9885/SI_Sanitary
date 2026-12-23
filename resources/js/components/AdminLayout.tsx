@@ -42,7 +42,7 @@ export default function AdminLayout({
     actions?: ReactNode;
 }) {
     const page = usePage<SharedProps>();
-    const { auth, flash } = page.props;
+    const { auth, flash, site } = page.props;
     const url = page.url;
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -54,7 +54,7 @@ export default function AdminLayout({
 
             <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-ink text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
-                    <Link href="/" className="display-title text-xl tracking-[-0.07em]">AQUAFORM</Link>
+                    <Link href="/" className="display-title text-xl tracking-[-0.07em]">{site.logo_text || site.site_name || 'SIRFAN TRADERS'}</Link>
                     <span className="border border-white/20 px-2 py-1 text-[9px] tracking-[0.18em] text-white/50 uppercase">Admin</span>
                 </div>
 

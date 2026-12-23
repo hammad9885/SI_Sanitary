@@ -31,9 +31,16 @@ class DatabaseSeeder extends Seeder
         );
 
         $settings = [
-            'site_name' => 'AQUAFORM',
-            'logo_text' => 'AQUAFORM',
+            'site_name' => 'SIRFAN TRADERS',
+            'logo_text' => 'SIRFAN TRADERS',
             'tagline' => 'Sanitary ware & bathroom fittings',
+            'header_topbar_show' => '1',
+            'header_sticky' => '1',
+            'header_border' => '1',
+            'header_link_border' => '1',
+            'header_search_show' => '1',
+            'header_account_show' => '1',
+            'header_cart_show' => '1',
             'hero_badge' => 'MODERN BATHROOM COLLECTION',
             'hero_title' => 'Quiet luxury for every bathroom.',
             'hero_subtitle' => 'Sanitary ware',
@@ -44,9 +51,19 @@ class DatabaseSeeder extends Seeder
             'hero_secondary_link' => '/pages/about',
             'hero_image' => '/images/hero.svg',
             'about_title' => 'Built for the way you live.',
-            'about_text' => 'From the first sketch to the final polish, every AQUAFORM piece is made with uncompromising attention to detail. We believe a bathroom should feel calm, functional and quietly beautiful — every single day.',
+            'about_text' => 'From the first sketch to the final polish, every SIRFAN TRADERS piece is made with uncompromising attention to detail. We believe a bathroom should feel calm, functional and quietly beautiful — every single day.',
             'about_image' => '/images/products/basin.svg',
-            'contact_email' => 'hello@aquaform.pk',
+            'footer_shop_heading' => 'Shop',
+            'footer_all_products_label' => 'All products',
+            'footer_information_heading' => 'Information',
+            'footer_contact_link_label' => 'Contact',
+            'footer_get_in_touch_heading' => 'Get in touch',
+            'footer_copyright_text' => 'All rights reserved.',
+            'footer_note' => 'Designed in black & white. Built for everyday rituals.',
+            'footer_link_border' => '0',
+            'footer_bottom_border' => '1',
+            'social_link_border' => '1',
+            'contact_email' => 'hello@sirfantraders.pk',
             'contact_phone' => '+92 300 1234567',
             'contact_address' => '42 Design Street, Lahore, Pakistan',
             'business_hours' => 'Mon – Sat, 9:00 AM – 7:00 PM',
@@ -168,7 +185,7 @@ class DatabaseSeeder extends Seeder
             ['Tiles & Accessories', '/category/tiles', 2, 8],
             ['About', '/pages/about', null, 3],
             ['Our Story', '/pages/about', 3, 1],
-            ['Why AQUAFORM', '/pages/why-us', 3, 2],
+            ['Why SIRFAN TRADERS', '/pages/why-us', 3, 2],
             ['Contact', '/contact', null, 4],
             ['Support', '#', null, 5],
             ['Shipping & Returns', '/pages/shipping', 5, 1],
@@ -198,11 +215,11 @@ class DatabaseSeeder extends Seeder
         }
 
         $pages = [
-            ['Our Story', 'about', '<h2>Design with a purpose</h2><p>AQUAFORM began with a simple question: why should the most-used room in a home feel like an afterthought? We set out to make bathroom pieces that feel considered, durable and quietly beautiful.</p><p>Our design language is deliberately restrained — clean geometry, honest materials and a black and white palette that works with everything around it.</p><h2>Made to last</h2><p>Every product is tested for daily use, water efficiency and finish durability. We work with trusted workshops and keep our range focused so each piece gets the attention it deserves.</p>'],
-            ['Why AQUAFORM', 'why-us', '<h2>Why choose AQUAFORM</h2><ul><li><strong>Thoughtful design:</strong> Shapes that work in real bathrooms, not just showrooms.</li><li><strong>Quality materials:</strong> Solid brass, refined ceramics and durable finishes.</li><li><strong>Water conscious:</strong> Efficient_flush systems and measured flow rates.</li><li><strong>Honest pricing:</strong> Direct-to-customer value without the showroom markup.</li></ul>'],
+            ['Our Story', 'about', '<h2>Design with a purpose</h2><p>SIRFAN TRADERS began with a simple question: why should the most-used room in a home feel like an afterthought? We set out to make bathroom pieces that feel considered, durable and quietly beautiful.</p><p>Our design language is deliberately restrained — clean geometry, honest materials and a black and white palette that works with everything around it.</p><h2>Made to last</h2><p>Every product is tested for daily use, water efficiency and finish durability. We work with trusted workshops and keep our range focused so each piece gets the attention it deserves.</p>'],
+            ['Why SIRFAN TRADERS', 'why-us', '<h2>Why choose SIRFAN TRADERS</h2><ul><li><strong>Thoughtful design:</strong> Shapes that work in real bathrooms, not just showrooms.</li><li><strong>Quality materials:</strong> Solid brass, refined ceramics and durable finishes.</li><li><strong>Water conscious:</strong> Efficient_flush systems and measured flow rates.</li><li><strong>Honest pricing:</strong> Direct-to-customer value without the showroom markup.</li></ul>'],
             ['Shipping & Returns', 'shipping', '<h2>Shipping</h2><p>Orders are dispatched within 1–2 working days. Delivery across Pakistan usually takes 3–6 working days. Free shipping on orders above PKR 25,000.</p><h2>Returns</h2><p>Unused items in original packaging may be returned within 14 days of delivery. Please contact our team with your order number to arrange a return.</p>'],
             ['Frequently Asked Questions', 'faq', '<h2>Do you deliver nationwide?</h2><p>Yes, we ship across Pakistan. Delivery times vary by city.</p><h2>Are the products covered by warranty?</h2><p>Yes. Ceramic bodies carry a 5-year warranty and fittings carry a 2-year finish warranty.</p><h2>Can I see the products in person?</h2><p>Contact us to arrange a visit to our Lahore studio by appointment.</p>'],
-            ['Privacy Policy', 'privacy', '<h2>Privacy</h2><p>We collect only the information needed to process your order and respond to your questions. Your details are never sold or shared for marketing.</p><p>For questions about your data, email <strong>hello@aquaform.pk</strong>.</p>'],
+            ['Privacy Policy', 'privacy', '<h2>Privacy</h2><p>We collect only the information needed to process your order and respond to your questions. Your details are never sold or shared for marketing.</p><p>For questions about your data, email <strong>hello@sirfantraders.pk</strong>.</p>'],
         ];
 
         foreach ($pages as $index => [$title, $slug, $body]) {

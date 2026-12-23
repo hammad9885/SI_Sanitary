@@ -8,7 +8,7 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
     const { url } = usePage();
     const active = item.href === '/' ? url === '/' : url.startsWith(item.href) && item.href !== '#';
     const external = item.href.startsWith('http');
-    const classes = `nav-link ${active ? 'text-ink' : 'text-neutral-600 hover:text-ink'}`;
+    const classes = `nav-link ${active ? 'text-ink' : 'text-neutral-600 hover:text-ink'} ${onNavigate ? 'mobile-nav-link' : ''}`;
 
     if (external) {
         return (
@@ -119,13 +119,13 @@ function UserMenu({ customer }: { customer: Customer }) {
     );
 }
 
-function MobileNav({ items, onNavigate, customer }: { items: NavItem[]; onNavigate: () => void; customer: SharedProps['customer'] }) {
+function MobileNav({ items, onNavigate, customer, border, linkBorder }: { items: NavItem[]; onNavigate: () => void; customer: SharedProps['customer']; border: boolean; linkBorder: boolean }) {
     const [expanded, setExpanded] = useState<number | null>(null);
 
     return (
-        <div className="border-t border-line px-5 py-4">
+        <div className={`${border ? 'border-t border-line' : ''} px-5 py-4`}>
             {items.map((item) => (
-                <div key={item.id} className="border-b border-line/70 py-2">
+                <div key={item.id} className={`${linkBorder ? 'mobile-nav-row border-b border-line/70' : ''} py-2`}>
                     <div className="flex items-center justify-between">
                         <NavLink item={item} onNavigate={onNavigate} />
                         {item.children.length > 0 && (
@@ -140,7 +140,7 @@ function MobileNav({ items, onNavigate, customer }: { items: NavItem[]; onNaviga
                         )}
                     </div>
                     {expanded === item.id && (
-                        <div className="mb-2 ml-4 border-l border-line pl-4">
+                        <div className={`${linkBorder ? 'mobile-nav-children border-l border-line' : ''} mb-2 ml-4 pl-4`}>
                             {item.children.map((child) => (
                                 <div key={child.id}>
                                     <NavLink item={child} onNavigate={onNavigate} />
@@ -167,13 +167,31 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
 
-    return (
-        <div className="flex min-h-screen flex-col bg-white">
-            <div className="bg-ink py-2 text-center text-[10px] font-medium tracking-[0.22em] text-white/70 uppercase">
-                {site.tagline || 'Sanitary ware & bathroom fittings'}
-            </div>
+    const flag = (key: string, fallback: boolean) =>
+        site[key] === undefined || site[key] === '' ? fallback : site[key] === '1';
 
-            <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+    const topbarShow = flag('header_topbar_show', true);
+    const headerSticky = flag('header_sticky', true);
+    const headerBorder = flag('header_border', true);
+    const headerLinkBorder = flag('header_link_border', true);
+    const searchShow = flag('header_search_show', true);
+    const accountShow = flag('header_account_show', true);
+    const cartShow = flag('header_cart_show', true);
+    const footerLinkBorder = flag('footer_link_border', false);
+    const footerBottomBorder = flag('footer_bottom_border', true);
+    const socialLinkBorder = flag('social_link_border', true);
+
+    const footerLinkClass = `hover:text-white ${footerLinkBorder ? 'footer-link' : ''}`;
+
+    return (
+        <div className={`flex min-h-screen flex-col bg-white ${headerLinkBorder ? '' : 'no-header-link-border'} ${footerLinkBorder ? 'footer-link-border' : ''}`}>
+            {topbarShow && (
+                <div className="bg-ink py-2 text-center text-[10px] font-medium tracking-[0.22em] text-white/70 uppercase">
+                    {site.tagline || 'Sanitary ware & bathroom fittings'}
+                </div>
+            )}
+
+            <header className={`${headerSticky ? 'sticky top-0' : ''} z-50 ${headerBorder ? 'border-b border-line' : ''} bg-white/95 backdrop-blur`}>
                 <div className="container-site flex h-[74px] items-center justify-between gap-6">
                     <Link href="/" aria-label="Home" className="inline-flex items-center">
                         <SiteLogo />
@@ -182,13 +200,15 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <DesktopNav items={navigation} />
 
                     <div className="flex items-center gap-4">
-                        <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label="Search" className="p-1 text-ink">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                <circle cx="11" cy="11" r="7" />
-                                <path d="m20 20-3.5-3.5" />
-                            </svg>
-                        </button>
-                        {customer ? (
+                        {searchShow && (
+                            <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label="Search" className="p-1 text-ink">
+                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path d="m20 20-3.5-3.5" />
+                                </svg>
+                            </button>
+                        )}
+                        {accountShow && (customer ? (
                             <UserMenu customer={customer} />
                         ) : (
                             <Link href="/login" aria-label="Account" className="p-1 text-ink">
@@ -197,18 +217,20 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                     <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
                                 </svg>
                             </Link>
+                        ))}
+                        {cartShow && (
+                            <Link href="/cart" aria-label="Cart" className="relative p-1 text-ink">
+                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                    <path d="M4 7h16l-1.5 13h-13L4 7Z" />
+                                    <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+                                </svg>
+                                {count > 0 && (
+                                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center bg-ink px-1 text-[9px] font-bold text-white">
+                                        {count}
+                                    </span>
+                                )}
+                            </Link>
                         )}
-                        <Link href="/cart" aria-label="Cart" className="relative p-1 text-ink">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                <path d="M4 7h16l-1.5 13h-13L4 7Z" />
-                                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-                            </svg>
-                            {count > 0 && (
-                                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center bg-ink px-1 text-[9px] font-bold text-white">
-                                    {count}
-                                </span>
-                            )}
-                        </Link>
                         <button
                             type="button"
                             onClick={() => setMobileOpen((open) => !open)}
@@ -223,7 +245,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 </div>
 
                 {searchOpen && (
-                    <div className="border-t border-line bg-white px-5 py-4">
+                    <div className={`${headerBorder ? 'border-t border-line' : ''} bg-white px-5 py-4`}>
                         <form
                             className="container-site flex max-w-3xl gap-2"
                             onSubmit={(event) => {
@@ -246,7 +268,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
                 {mobileOpen && (
                     <div className="max-h-[70vh] overflow-y-auto bg-white lg:hidden">
-                        <MobileNav items={navigation} customer={customer} onNavigate={() => setMobileOpen(false)} />
+                        <MobileNav items={navigation} customer={customer} border={headerBorder} linkBorder={headerLinkBorder} onNavigate={() => setMobileOpen(false)} />
                     </div>
                 )}
             </header>
@@ -266,7 +288,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                 ['YouTube', site.youtube],
                             ].map(([label, href]) =>
                                 href ? (
-                                    <a key={label} href={href} target="_blank" rel="noreferrer" className="border border-white/25 px-2.5 py-1 text-[10px] tracking-wider uppercase text-white/60 hover:border-white hover:text-white">
+                                    <a key={label} href={href} target="_blank" rel="noreferrer" className={`${socialLinkBorder ? 'border border-white/25' : 'border border-transparent'} px-2.5 py-1 text-[10px] tracking-wider uppercase text-white/60 hover:border-white hover:text-white`}>
                                         {label.slice(0, 2)}
                                     </a>
                                 ) : null,
@@ -275,31 +297,31 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     </div>
 
                     <div>
-                        <p className="eyebrow mb-5 text-white/40">Shop</p>
+                        <p className="eyebrow mb-5 text-white/40">{site.footer_shop_heading || 'Shop'}</p>
                         <ul className="space-y-2.5 text-sm text-white/70">
-                            <li><Link href="/shop" className="hover:text-white">All products</Link></li>
+                            <li><Link href="/shop" className={footerLinkClass}>{site.footer_all_products_label || 'All products'}</Link></li>
                             {categories.slice(0, 7).map((category) => (
                                 <li key={category.id}>
-                                    <Link href={`/category/${category.slug}`} className="hover:text-white">{category.name}</Link>
+                                    <Link href={`/category/${category.slug}`} className={footerLinkClass}>{category.name}</Link>
                                 </li>
                             ))}
                         </ul>
                     </div>
 
                     <div>
-                        <p className="eyebrow mb-5 text-white/40">Information</p>
+                        <p className="eyebrow mb-5 text-white/40">{site.footer_information_heading || 'Information'}</p>
                         <ul className="space-y-2.5 text-sm text-white/70">
                             {footerPages.map((page) => (
                                 <li key={page.id}>
-                                    <Link href={`/pages/${page.slug}`} className="hover:text-white">{page.title}</Link>
+                                    <Link href={`/pages/${page.slug}`} className={footerLinkClass}>{page.title}</Link>
                                 </li>
                             ))}
-                            <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
+                            <li><Link href="/contact" className={footerLinkClass}>{site.footer_contact_link_label || 'Contact'}</Link></li>
                         </ul>
                     </div>
 
                     <div>
-                        <p className="eyebrow mb-5 text-white/40">Get in touch</p>
+                        <p className="eyebrow mb-5 text-white/40">{site.footer_get_in_touch_heading || 'Get in touch'}</p>
                         <ul className="space-y-3 text-sm text-white/70">
                             {site.contact_address && <li>{site.contact_address}</li>}
                             {site.contact_phone && <li><a href={`tel:${site.contact_phone}`} className="hover:text-white">{site.contact_phone}</a></li>}
@@ -308,9 +330,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         </ul>
                     </div>
                 </div>
-                <div className="container-site flex flex-col gap-3 border-t border-white/15 py-6 text-[11px] text-white/40 md:flex-row md:items-center md:justify-between">
-                    <p>© {new Date().getFullYear()} {site.site_name}. All rights reserved.</p>
-                    <p>Designed in black & white. Built for everyday rituals.</p>
+                <div className={`container-site flex flex-col gap-3 ${footerBottomBorder ? 'border-t border-white/15' : ''} py-6 text-[11px] text-white/40 md:flex-row md:items-center md:justify-between`}>
+                    <p>© {new Date().getFullYear()} {site.site_name}. {site.footer_copyright_text || 'All rights reserved.'}</p>
+                    <p>{site.footer_note || 'Designed in black & white. Built for everyday rituals.'}</p>
                 </div>
             </footer>
         </div>

@@ -16,13 +16,26 @@ class SettingsController extends Controller
     /** Every editable key in the admin settings screen. */
     public const KEYS = [
         'site_name', 'logo_text', 'logo_image', 'tagline',
+        'header_topbar_show', 'header_sticky', 'header_border', 'header_link_border',
+        'header_search_show', 'header_account_show', 'header_cart_show',
         'hero_badge', 'hero_title', 'hero_subtitle', 'hero_description',
         'hero_primary_text', 'hero_primary_link', 'hero_secondary_text',
         'hero_secondary_link', 'hero_image',
         'about_title', 'about_text', 'about_image',
+        'footer_shop_heading', 'footer_all_products_label',
+        'footer_information_heading', 'footer_contact_link_label',
+        'footer_get_in_touch_heading', 'footer_copyright_text', 'footer_note',
+        'footer_link_border', 'footer_bottom_border', 'social_link_border',
         'contact_email', 'contact_phone', 'contact_address', 'business_hours',
         'footer_about', 'facebook', 'instagram', 'whatsapp', 'youtube',
         'currency', 'free_shipping_threshold', 'shipping_fee',
+    ];
+
+    /** Settings rendered as Yes/No switches in the admin dashboard. */
+    public const TOGGLE_KEYS = [
+        'header_topbar_show', 'header_sticky', 'header_border', 'header_link_border',
+        'header_search_show', 'header_account_show', 'header_cart_show',
+        'footer_link_border', 'footer_bottom_border', 'social_link_border',
     ];
 
     /** @return array<string, string> */
@@ -65,6 +78,14 @@ class SettingsController extends Controller
                     if ($path) {
                         Setting::set($key, $path);
                     }
+                }
+
+                continue;
+            }
+
+            if (in_array($key, self::TOGGLE_KEYS, true)) {
+                if ($request->exists($key)) {
+                    Setting::set($key, $request->boolean($key) ? '1' : '0');
                 }
 
                 continue;

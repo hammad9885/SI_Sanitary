@@ -106,7 +106,7 @@ export default function CustomerAuth({ mode, site }: Props) {
     return (
         <CustomerAuthLayout
             title={isRegister ? 'Create your account.' : 'Welcome back.'}
-            eyebrow={isRegister ? 'Join AQUAFORM' : 'Sign in to your account'}
+            eyebrow={isRegister ? `Join ${site.site_name || 'SIRFAN TRADERS'}` : 'Sign in to your account'}
             subtitle={
                 isRegister
                     ? 'Save your details, track orders and check out faster next time.'

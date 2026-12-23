@@ -13,7 +13,7 @@ export default function SiteLogo({
     compact?: boolean;
 }) {
     const { site } = usePage<SharedProps>().props;
-    const text = site.logo_text || site.site_name || 'AQUAFORM';
+    const text = site.logo_text || site.site_name || 'SIRFAN TRADERS';
     const stored = site.logo_image || '';
     const src = !stored
         ? ''

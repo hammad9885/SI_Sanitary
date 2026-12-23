@@ -110,7 +110,7 @@ fs.writeFileSync(path.join(root, 'placeholder.svg'), wrap(`
   <rect x="220" y="250" width="360" height="300" fill="white" stroke="${stroke}" stroke-width="8"/>
   <path d="M220 430l100-100 80 80 70-70 110 110" fill="none" stroke="${stroke}" stroke-width="8"/>
   <circle cx="490" cy="330" r="30" fill="${soft}" stroke="${stroke}" stroke-width="6"/>
-`, 'AQUAFORM'));
+`, 'SIRFAN TRADERS'));
 
 const hero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
   <defs>
@@ -148,6 +148,6 @@ fs.writeFileSync(path.resolve('public/images/placeholder.svg'), wrap(`
   <rect x="250" y="250" width="300" height="300" fill="white" stroke="${stroke}" stroke-width="8"/>
   <path d="M250 430l90-90 70 70 60-60 80 80" fill="none" stroke="${stroke}" stroke-width="8"/>
   <circle cx="470" cy="330" r="28" fill="${soft}" stroke="${stroke}" stroke-width="6"/>
-`, 'AQUAFORM'));
+`, 'SIRFAN TRADERS'));
 
 console.log('Generated', Object.keys(shapes).length + 3, 'SVG assets.');
