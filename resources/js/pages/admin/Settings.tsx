@@ -1,11 +1,12 @@
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '@/components/AdminLayout';
 import { Field } from '@/components/Ui';
+import { SOCIAL_ICON_OPTIONS } from '@/components/SocialIcon';
 import type { SharedProps } from '@/types';
 
 type Props = SharedProps & { settings: Record<string, string>; keys: string[] };
 
-type FieldType = 'text' | 'textarea' | 'url' | 'file' | 'number' | 'toggle';
+type FieldType = 'text' | 'textarea' | 'url' | 'file' | 'number' | 'toggle' | 'select';
 
 type SettingField = {
     key: string;
@@ -15,6 +16,7 @@ type SettingField = {
     hint?: string;
     wide?: boolean;
     default?: string;
+    options?: Array<{ value: string; label: string }>;
 };
 
 const fields: SettingField[] = [
@@ -60,7 +62,6 @@ const fields: SettingField[] = [
     { key: 'footer_note', label: 'Footer bottom note', type: 'text', group: 'Footer', default: 'Designed in black & white. Built for everyday rituals.' },
     { key: 'footer_link_border', label: 'Footer link borders', type: 'toggle', group: 'Footer', default: '0' },
     { key: 'footer_bottom_border', label: 'Footer bottom bar border', type: 'toggle', group: 'Footer', default: '1' },
-    { key: 'social_link_border', label: 'Social link borders', type: 'toggle', group: 'Footer', default: '1' },
 
     { key: 'contact_email', label: 'Email', type: 'text', group: 'Contact & footer' },
     { key: 'contact_phone', label: 'Phone', type: 'text', group: 'Contact & footer' },
@@ -69,9 +70,14 @@ const fields: SettingField[] = [
     { key: 'footer_about', label: 'Footer description', type: 'textarea', group: 'Contact & footer', wide: true },
 
     { key: 'facebook', label: 'Facebook URL', type: 'url', group: 'Social links' },
+    { key: 'facebook_icon', label: 'Facebook icon', type: 'select', group: 'Social links', default: 'facebook', options: SOCIAL_ICON_OPTIONS },
     { key: 'instagram', label: 'Instagram URL', type: 'url', group: 'Social links' },
+    { key: 'instagram_icon', label: 'Instagram icon', type: 'select', group: 'Social links', default: 'instagram', options: SOCIAL_ICON_OPTIONS },
     { key: 'whatsapp', label: 'WhatsApp URL', type: 'url', group: 'Social links' },
+    { key: 'whatsapp_icon', label: 'WhatsApp icon', type: 'select', group: 'Social links', default: 'whatsapp', options: SOCIAL_ICON_OPTIONS },
     { key: 'youtube', label: 'YouTube URL', type: 'url', group: 'Social links' },
+    { key: 'youtube_icon', label: 'YouTube icon', type: 'select', group: 'Social links', default: 'youtube', options: SOCIAL_ICON_OPTIONS },
+    { key: 'whatsapp_float_show', label: 'Show fixed WhatsApp button', type: 'toggle', group: 'Social links', default: '1' },
 
     { key: 'currency', label: 'Currency code', type: 'text', group: 'Shop settings' },
     { key: 'shipping_fee', label: 'Shipping fee', type: 'number', group: 'Shop settings' },
@@ -124,6 +130,18 @@ export default function Settings({ settings, site }: Props) {
                                             >
                                                 <option value="1">Yes</option>
                                                 <option value="0">No</option>
+                                            </select>
+                                        ) : field.type === 'select' ? (
+                                            <select
+                                                className="field"
+                                                value={String(form.data[field.key] || field.default || '')}
+                                                onChange={(e) => form.setData(field.key, e.target.value)}
+                                            >
+                                                {(field.options || []).map((option) => (
+                                                    <option key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </option>
+                                                ))}
                                             </select>
                                         ) : field.type === 'file' ? (
                                             <div>

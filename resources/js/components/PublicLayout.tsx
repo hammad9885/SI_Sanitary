@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import SiteLogo from '@/components/SiteLogo';
+import SocialIcon from '@/components/SocialIcon';
 import { useCart } from '@/lib/cart';
 import type { Customer, NavItem, SharedProps } from '@/types';
 
@@ -179,7 +180,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const cartShow = flag('header_cart_show', true);
     const footerLinkBorder = flag('footer_link_border', false);
     const footerBottomBorder = flag('footer_bottom_border', true);
-    const socialLinkBorder = flag('social_link_border', true);
+    const whatsappFloatShow = flag('whatsapp_float_show', true);
 
     const footerLinkClass = `hover:text-white ${footerLinkBorder ? 'footer-link' : ''}`;
 
@@ -280,16 +281,16 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <div>
                         <SiteLogo dark compact />
                         <p className="mt-5 max-w-xs text-sm leading-7 text-white/50">{site.footer_about || site.tagline}</p>
-                        <div className="mt-6 flex gap-3">
+                        <div className="mt-6 flex items-center gap-4">
                             {[
-                                ['Instagram', site.instagram],
-                                ['Facebook', site.facebook],
-                                ['WhatsApp', site.whatsapp],
-                                ['YouTube', site.youtube],
-                            ].map(([label, href]) =>
+                                ['Instagram', site.instagram, site.instagram_icon || 'instagram'],
+                                ['Facebook', site.facebook, site.facebook_icon || 'facebook'],
+                                ['WhatsApp', site.whatsapp, site.whatsapp_icon || 'whatsapp'],
+                                ['YouTube', site.youtube, site.youtube_icon || 'youtube'],
+                            ].map(([label, href, icon]) =>
                                 href ? (
-                                    <a key={label} href={href} target="_blank" rel="noreferrer" className={`${socialLinkBorder ? 'border border-white/25' : 'border border-transparent'} px-2.5 py-1 text-[10px] tracking-wider uppercase text-white/60 hover:border-white hover:text-white`}>
-                                        {label.slice(0, 2)}
+                                    <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className="text-white/60 transition hover:text-white">
+                                        <SocialIcon name={icon} className="h-5 w-5" />
                                     </a>
                                 ) : null,
                             )}
@@ -335,6 +336,19 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <p>{site.footer_note || 'Designed in black & white. Built for everyday rituals.'}</p>
                 </div>
             </footer>
+
+            {whatsappFloatShow && site.whatsapp && (
+                <a
+                    href={site.whatsapp}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="WhatsApp"
+                    title="WhatsApp"
+                    className="fixed right-5 bottom-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:bg-[#1EBE5D]"
+                >
+                    <SocialIcon name="whatsapp" className="h-6 w-6" />
+                </a>
+            )}
         </div>
     );
 }

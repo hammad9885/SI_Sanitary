@@ -8,6 +8,7 @@ use App\Support\Html;
 use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,9 +26,11 @@ class SettingsController extends Controller
         'footer_shop_heading', 'footer_all_products_label',
         'footer_information_heading', 'footer_contact_link_label',
         'footer_get_in_touch_heading', 'footer_copyright_text', 'footer_note',
-        'footer_link_border', 'footer_bottom_border', 'social_link_border',
+        'footer_link_border', 'footer_bottom_border',
         'contact_email', 'contact_phone', 'contact_address', 'business_hours',
         'footer_about', 'facebook', 'instagram', 'whatsapp', 'youtube',
+        'facebook_icon', 'instagram_icon', 'whatsapp_icon', 'youtube_icon',
+        'whatsapp_float_show',
         'currency', 'free_shipping_threshold', 'shipping_fee',
     ];
 
@@ -35,7 +38,7 @@ class SettingsController extends Controller
     public const TOGGLE_KEYS = [
         'header_topbar_show', 'header_sticky', 'header_border', 'header_link_border',
         'header_search_show', 'header_account_show', 'header_cart_show',
-        'footer_link_border', 'footer_bottom_border', 'social_link_border',
+        'footer_link_border', 'footer_bottom_border', 'whatsapp_float_show',
     ];
 
     /** @return array<string, string> */
@@ -66,6 +69,14 @@ class SettingsController extends Controller
                     $fail('Use an internal path or an http(s), mailto: or tel: link.');
                 }
             }];
+        }
+
+        foreach (['facebook_icon', 'instagram_icon', 'whatsapp_icon', 'youtube_icon'] as $key) {
+            $rules[$key] = [
+                'nullable',
+                'string',
+                Rule::in(['instagram', 'facebook', 'whatsapp', 'youtube', 'x', 'tiktok', 'linkedin', 'pinterest', 'mail', 'phone']),
+            ];
         }
 
         $request->validate($rules);
