@@ -2,30 +2,50 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { SharedProps } from '@/types';
 
-const groups = [
+type SidebarChild = [href: string, label: string];
+
+type SidebarLink = {
+    href: string;
+    label: string;
+    children?: SidebarChild[];
+};
+
+type SidebarGroup = {
+    label: string;
+    links: SidebarLink[];
+};
+
+const groups: SidebarGroup[] = [
     {
         label: 'Overview',
         links: [
-            ['/AuthAdmin/dashboard', 'Dashboard'],
-            ['/AuthAdmin/orders', 'Orders'],
-            ['/AuthAdmin/inquiries', 'Messages'],
+            { href: '/AuthAdmin/dashboard', label: 'Dashboard' },
+            { href: '/AuthAdmin/orders', label: 'Orders' },
+            { href: '/AuthAdmin/inquiries', label: 'Messages' },
         ],
     },
     {
         label: 'Website',
         links: [
-            ['/AuthAdmin/navigation', 'Menu & Navigation'],
-            ['/AuthAdmin/sliders', 'Hero Sliders'],
-            ['/AuthAdmin/categories', 'Categories'],
-            ['/AuthAdmin/products', 'Products'],
-            ['/AuthAdmin/pages', 'Pages'],
-            ['/AuthAdmin/settings', 'Site Settings'],
+            { href: '/AuthAdmin/navigation', label: 'Menu & Navigation' },
+            { href: '/AuthAdmin/sliders', label: 'Hero Sliders' },
+            { href: '/AuthAdmin/categories', label: 'Categories' },
+            { href: '/AuthAdmin/products', label: 'Products' },
+            {
+                href: '/AuthAdmin/pages',
+                label: 'Pages',
+                children: [
+                    ['/AuthAdmin/home', 'Home Page'],
+                    ['/AuthAdmin/pages', 'All Pages'],
+                ],
+            },
+            { href: '/AuthAdmin/settings', label: 'Site Settings' },
         ],
     },
     {
         label: 'Account',
         links: [
-            ['/AuthAdmin/profile', 'Profile'],
+            { href: '/AuthAdmin/profile', label: 'Profile' },
         ],
     },
 ];
@@ -45,8 +65,21 @@ export default function AdminLayout({
     const { auth, flash, site } = page.props;
     const url = page.url;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [openMenu, setOpenMenu] = useState<string | null>(null);
 
     useEffect(() => setSidebarOpen(false), [url]);
+
+    useEffect(() => {
+        const activeParent = groups
+            .flatMap((group) => group.links)
+            .find((link) => link.children?.some(([href]) => href === url || (href !== '/AuthAdmin/dashboard' && url.startsWith(href))));
+
+        if (activeParent?.children) {
+            setOpenMenu(activeParent.href);
+        }
+    }, [url]);
+
+    const isLinkActive = (href: string) => href === url || (href !== '/AuthAdmin/dashboard' && url.startsWith(href));
 
     return (
         <div className="admin-shell lg:flex">
@@ -63,15 +96,53 @@ export default function AdminLayout({
                         <div key={group.label} className="mb-7">
                             <p className="eyebrow mb-3 px-2 text-white/30">{group.label}</p>
                             <ul className="space-y-1">
-                                {group.links.map(([href, label]) => {
-                                    const active = href === url || (href !== '/AuthAdmin/dashboard' && url.startsWith(href));
+                                {group.links.map((link) => {
+                                    if (link.children) {
+                                        const childActive = link.children.some(([href]) => isLinkActive(href));
+                                        const open = openMenu === link.href;
+
+                                        return (
+                                            <li key={link.href}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setOpenMenu(open ? null : link.href)}
+                                                    aria-expanded={open}
+                                                    className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-[13px] transition-colors ${childActive ? 'text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}
+                                                >
+                                                    <span>{link.label}</span>
+                                                    <svg className={`h-3 w-3 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                                        <path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                </button>
+                                                {open && (
+                                                    <ul className="mt-1 ml-3 space-y-1 border-l border-white/10 pl-2">
+                                                        {link.children.map(([href, label]) => {
+                                                            const active = isLinkActive(href);
+                                                            return (
+                                                                <li key={href}>
+                                                                    <Link
+                                                                        href={href}
+                                                                        className={`block px-3 py-2 text-[12px] transition-colors ${active ? 'bg-white text-ink' : 'text-white/55 hover:bg-white/10 hover:text-white'}`}
+                                                                    >
+                                                                        {label}
+                                                                    </Link>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                )}
+                                            </li>
+                                        );
+                                    }
+
+                                    const active = isLinkActive(link.href);
                                     return (
-                                        <li key={href}>
+                                        <li key={link.href}>
                                             <Link
-                                                href={href}
+                                                href={link.href}
                                                 className={`block px-3 py-2.5 text-[13px] transition-colors ${active ? 'bg-white text-ink' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}
                                             >
-                                                {label}
+                                                {link.label}
                                             </Link>
                                         </li>
                                     );

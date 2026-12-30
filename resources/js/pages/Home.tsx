@@ -59,7 +59,7 @@ function Hero({ slides, site }: { slides: Slider[]; site: Record<string, string>
                     {slide.description && <p className="mt-6 max-w-lg text-sm leading-7 text-white/65">{slide.description}</p>}
                     <div className="mt-9 flex flex-wrap gap-3">
                         <Link href={slide.cta_link || '/shop'} className="btn btn-light">{slide.cta_text || 'Shop now'}</Link>
-                        <Link href="/pages/about" className="btn btn-outline border-white/40 text-white hover:bg-white hover:text-ink">Our story</Link>
+                        <Link href={site.hero_secondary_link || '/pages/about'} className="btn btn-outline border-white/40 text-white hover:bg-white hover:text-ink">{site.hero_secondary_text || 'Our story'}</Link>
                     </div>
                 </div>
 
@@ -90,32 +90,52 @@ function Hero({ slides, site }: { slides: Slider[]; site: Record<string, string>
 }
 
 export default function Home({ sliders, categories, featured, latest, site }: Props) {
+    const s = (key: string, fallback: string) => site[key] || fallback;
+    const flag = (key: string, fallback = true) =>
+        site[key] === undefined || site[key] === '' ? fallback : site[key] === '1';
+
+    const stats = [
+        { number: s('home_stat_1_number', '01'), title: s('home_stat_1_title', 'Monochrome design'), text: s('home_stat_1_text', 'Timeless black & white palette') },
+        { number: s('home_stat_2_number', '02'), title: s('home_stat_2_title', 'Solid materials'), text: s('home_stat_2_text', 'Brass, ceramic and refined finishes') },
+        { number: s('home_stat_3_number', '03'), title: s('home_stat_3_title', 'Water conscious'), text: s('home_stat_3_text', 'Efficient flow, less waste') },
+        { number: s('home_stat_4_number', '04'), title: s('home_stat_4_title', 'Nationwide delivery'), text: s('home_stat_4_text', 'Across Pakistan, door to door') },
+    ];
+
+    const aboutFeatures = [
+        { title: s('home_about_feature_1_title', 'Design'), text: s('home_about_feature_1_text', 'Honest geometry, no ornament for ornament’s sake.') },
+        { title: s('home_about_feature_2_title', 'Quality'), text: s('home_about_feature_2_text', 'Materials chosen for a long, useful life.') },
+        { title: s('home_about_feature_3_title', 'Service'), text: s('home_about_feature_3_text', 'A real team, one call away.') },
+        { title: s('home_about_feature_4_title', 'Value'), text: s('home_about_feature_4_text', 'Direct to you, without showroom markups.') },
+    ];
+
     return (
         <PublicLayout>
             <Head title={site.site_name || 'Home'} />
             <Hero slides={sliders} site={site} />
 
+            {flag('home_stats_show') && (
             <section className="border-b border-line">
                 <div className="container-site grid grid-cols-2 divide-x divide-line md:grid-cols-4">
-                    {[
-                        ['01', 'Monochrome design', 'Timeless black & white palette'],
-                        ['02', 'Solid materials', 'Brass, ceramic and refined finishes'],
-                        ['03', 'Water conscious', 'Efficient flow, less waste'],
-                        ['04', 'Nationwide delivery', 'Across Pakistan, door to door'],
-                    ].map(([number, title, text]) => (
-                        <div key={number} className="px-4 py-8 md:px-8 md:py-10">
-                            <p className="eyebrow mb-3 text-neutral-400">{number}</p>
-                            <p className="text-sm font-semibold">{title}</p>
-                            <p className="mt-1 text-xs leading-5 text-neutral-500">{text}</p>
+                    {stats.map((item) => (
+                        <div key={item.number} className="px-4 py-8 md:px-8 md:py-10">
+                            <p className="eyebrow mb-3 text-neutral-400">{item.number}</p>
+                            <p className="text-sm font-semibold">{item.title}</p>
+                            <p className="mt-1 text-xs leading-5 text-neutral-500">{item.text}</p>
                         </div>
                     ))}
                 </div>
             </section>
+            )}
 
+            {flag('home_collections_show') && (
             <section className="container-site py-24">
                 <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-                    <SectionHeading eyebrow="Collections" title="Find your fit." description="Considered pieces for every corner of the bathroom." />
-                    <Link href="/shop" className="btn btn-outline">View all products</Link>
+                    <SectionHeading
+                        eyebrow={s('home_collections_eyebrow', 'Collections')}
+                        title={s('home_collections_title', 'Find your fit.')}
+                        description={s('home_collections_description', 'Considered pieces for every corner of the bathroom.')}
+                    />
+                    <Link href={s('home_collections_button_link', '/shop')} className="btn btn-outline">{s('home_collections_button_text', 'View all products')}</Link>
                 </div>
                 <div className="grid grid-cols-2 gap-px overflow-hidden border border-line bg-line md:grid-cols-4">
                     {categories.map((category, index) => (
@@ -134,54 +154,58 @@ export default function Home({ sliders, categories, featured, latest, site }: Pr
                     ))}
                 </div>
             </section>
+            )}
 
+            {flag('home_featured_show') && (
             <section className="border-y border-line bg-smoke">
                 <div className="container-site py-24">
                     <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-                        <SectionHeading eyebrow="Selected pieces" title="Made to be noticed." description="A small edit of our most loved forms." />
-                        <Link href="/shop" className="text-xs font-semibold tracking-[0.16em] uppercase link-underline">Shop the collection</Link>
+                        <SectionHeading
+                            eyebrow={s('home_featured_eyebrow', 'Selected pieces')}
+                            title={s('home_featured_title', 'Made to be noticed.')}
+                            description={s('home_featured_description', 'A small edit of our most loved forms.')}
+                        />
+                        <Link href={s('home_featured_link', '/shop')} className="text-xs font-semibold tracking-[0.16em] uppercase link-underline">{s('home_featured_link_text', 'Shop the collection')}</Link>
                     </div>
                     <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
                         {featured.map((product) => <ProductCard key={product.id} product={product} />)}
                     </div>
                 </div>
             </section>
+            )}
 
+            {flag('home_about_show') && (
             <section className="container-site py-24">
                 <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
                     <div className="relative aspect-[4/5] overflow-hidden bg-smoke">
                         <img src={site.about_image || '/images/products/basin.svg'} alt="Our studio" className="h-full w-full object-cover grayscale" />
                         <div className="absolute bottom-0 left-0 bg-ink px-8 py-6 text-white">
-                            <p className="display-title text-4xl">10+</p>
-                            <p className="eyebrow mt-1 text-white/50">Years of craft</p>
+                            <p className="display-title text-4xl">{s('home_about_badge_number', '10+')}</p>
+                            <p className="eyebrow mt-1 text-white/50">{s('home_about_badge_text', 'Years of craft')}</p>
                         </div>
                     </div>
                     <div>
-                        <SectionHeading eyebrow="Our philosophy" title={site.about_title || 'Built for the way you live.'} description={site.about_text} />
+                        <SectionHeading eyebrow={s('home_about_eyebrow', 'Our philosophy')} title={site.about_title || 'Built for the way you live.'} description={site.about_text} />
                         <div className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-8">
-                            {[
-                                ['Design', 'Honest geometry, no ornament for ornament’s sake.'],
-                                ['Quality', 'Materials chosen for a long, useful life.'],
-                                ['Service', 'A real team, one call away.'],
-                                ['Value', 'Direct to you, without showroom markups.'],
-                            ].map(([title, text]) => (
-                                <div key={title}>
-                                    <p className="text-sm font-semibold">{title}</p>
-                                    <p className="mt-2 text-xs leading-6 text-neutral-500">{text}</p>
+                            {aboutFeatures.map((feature) => (
+                                <div key={feature.title}>
+                                    <p className="text-sm font-semibold">{feature.title}</p>
+                                    <p className="mt-2 text-xs leading-6 text-neutral-500">{feature.text}</p>
                                 </div>
                             ))}
                         </div>
-                        <Link href="/pages/about" className="btn btn-dark mt-9">Read our story</Link>
+                        <Link href={s('home_about_button_link', '/pages/about')} className="btn btn-dark mt-9">{s('home_about_button_text', 'Read our story')}</Link>
                     </div>
                 </div>
             </section>
+            )}
 
-            {latest.length > 0 && (
+            {flag('home_latest_show') && latest.length > 0 && (
                 <section className="border-t border-line">
                     <div className="container-site py-24">
                         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-                            <SectionHeading eyebrow="Just landed" title="New arrivals." />
-                            <Link href="/shop?sort=newest" className="text-xs font-semibold tracking-[0.16em] uppercase link-underline">See everything</Link>
+                            <SectionHeading eyebrow={s('home_latest_eyebrow', 'Just landed')} title={s('home_latest_title', 'New arrivals.')} />
+                            <Link href={s('home_latest_link', '/shop?sort=newest')} className="text-xs font-semibold tracking-[0.16em] uppercase link-underline">{s('home_latest_link_text', 'See everything')}</Link>
                         </div>
                         <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
                             {latest.map((product) => <ProductCard key={product.id} product={product} />)}
@@ -190,15 +214,17 @@ export default function Home({ sliders, categories, featured, latest, site }: Pr
                 </section>
             )}
 
+            {flag('home_cta_show') && (
             <section className="bg-ink text-white">
                 <div className="container-site flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center">
                     <div>
-                        <p className="eyebrow mb-4 text-white/50">Need a hand?</p>
-                        <h2 className="display-title max-w-2xl text-3xl md:text-4xl">Let’s find the right pieces for your space.</h2>
+                        <p className="eyebrow mb-4 text-white/50">{s('home_cta_eyebrow', 'Need a hand?')}</p>
+                        <h2 className="display-title max-w-2xl text-3xl md:text-4xl">{s('home_cta_title', 'Let’s find the right pieces for your space.')}</h2>
                     </div>
-                    <Link href="/contact" className="btn btn-light shrink-0">Talk to our team</Link>
+                    <Link href={s('home_cta_button_link', '/contact')} className="btn btn-light shrink-0">{s('home_cta_button_text', 'Talk to our team')}</Link>
                 </div>
             </section>
+            )}
         </PublicLayout>
     );
 }

@@ -11,6 +11,7 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HomePageController as AdminHomePageController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\NavigationController;
 use App\Http\Controllers\Admin\OrderController;
@@ -65,6 +66,9 @@ Route::prefix('AuthAdmin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'password.check:web'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/home', [AdminHomePageController::class, 'edit'])->name('home.edit');
+        Route::put('/home', [AdminHomePageController::class, 'update'])->name('home.update');
 
         Route::prefix('navigation')->name('navigation.')->group(function () {
             Route::get('/', [NavigationController::class, 'index'])->name('index');

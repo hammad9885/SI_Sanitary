@@ -60,7 +60,11 @@ class SettingsController extends Controller
     {
         $rules = [];
         foreach (array_keys(self::FILE_FOLDERS) as $key) {
-            $rules[$key] = ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'];
+            // Only validate as an image when a new file is uploaded; an
+            // untouched field carries the existing stored path instead.
+            if ($request->hasFile($key)) {
+                $rules[$key] = ['image', 'mimes:png,jpg,jpeg,webp', 'max:4096'];
+            }
         }
 
         foreach (['hero_primary_link', 'hero_secondary_link', 'facebook', 'instagram', 'whatsapp', 'youtube'] as $key) {
