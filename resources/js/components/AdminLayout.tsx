@@ -35,6 +35,7 @@ const groups: SidebarGroup[] = [
                 href: '/AuthAdmin/pages',
                 label: 'Pages',
                 children: [
+                    ['/AuthAdmin/contact-page', 'Contact Page'],
                     ['/AuthAdmin/home', 'Home Page'],
                     ['/AuthAdmin/pages', 'All Pages'],
                 ],

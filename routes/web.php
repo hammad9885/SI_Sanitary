@@ -10,6 +10,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContactPageController as AdminContactPageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HomePageController as AdminHomePageController;
 use App\Http\Controllers\Admin\InquiryController;
@@ -69,6 +70,9 @@ Route::prefix('AuthAdmin')->name('admin.')->group(function () {
 
         Route::get('/home', [AdminHomePageController::class, 'edit'])->name('home.edit');
         Route::put('/home', [AdminHomePageController::class, 'update'])->name('home.update');
+
+        Route::get('/contact-page', [AdminContactPageController::class, 'edit'])->name('contact-page.edit');
+        Route::put('/contact-page', [AdminContactPageController::class, 'update'])->name('contact-page.update');
 
         Route::prefix('navigation')->name('navigation.')->group(function () {
             Route::get('/', [NavigationController::class, 'index'])->name('index');

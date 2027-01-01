@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -27,6 +28,6 @@ class ContactController extends Controller
 
         Inquiry::create($validated);
 
-        return back()->with('success', 'Thank you — your message has been received.');
+        return back()->with('success', Setting::get('contact_success_message', 'Thank you — your message has been received.'));
     }
 }
