@@ -1,13 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import { useEffect } from 'react';
 import PublicLayout from '@/components/PublicLayout';
-import { clearCart, formatMoney } from '@/lib/cart';
+import { formatMoney } from '@/lib/cart';
 import type { Order, SharedProps } from '@/types';
 
 type Props = SharedProps & { order: Order };
 
 export default function OrderSuccess({ order, site }: Props) {
-    useEffect(() => clearCart(), []);
     const currency = site.currency || 'PKR';
 
     return (

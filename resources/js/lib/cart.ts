@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { Product } from '@/types';
+import { router, usePage } from '@inertiajs/react';
+import type { Product, SharedProps } from '@/types';
 
 export type CartLine = {
     id: number;
+    product_id: number;
     name: string;
     slug: string;
     price: number;
@@ -11,62 +12,32 @@ export type CartLine = {
     quantity: number;
 };
 
-const KEY = 'sirfantraders.cart';
-const EVENT = 'sirfantraders:cart-changed';
+export type CartSummary = {
+    lines: CartLine[];
+    count: number;
+    subtotal: number;
+};
 
-export function readCart(): CartLine[] {
-    if (typeof window === 'undefined') return [];
+export const emptyCart: CartSummary = { lines: [], count: 0, subtotal: 0 };
 
-    try {
-        const raw = window.localStorage.getItem(KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? (parsed as CartLine[]) : [];
-    } catch {
-        return [];
-    }
-}
-
-function writeCart(lines: CartLine[]): void {
-    window.localStorage.setItem(KEY, JSON.stringify(lines));
-    window.dispatchEvent(new Event(EVENT));
-}
-
-export function addToCart(product: Product, quantity = 1): void {
-    const lines = readCart();
-    const exists = lines.find((line) => line.id === product.id);
-
-    if (exists) {
-        exists.quantity = Math.min(exists.quantity + quantity, Math.max(product.stock, 1));
-        exists.price = Number(product.price);
-        exists.image = product.image_url;
-    } else {
-        lines.push({
-            id: product.id,
-            name: product.name,
-            slug: product.slug,
-            price: Number(product.price),
-            image: product.image_url,
-            stock: product.stock,
-            quantity: Math.min(quantity, Math.max(product.stock, 1)),
-        });
-    }
-
-    writeCart(lines);
+export function addToCart(product: Product, quantity = 1, onFinish?: () => void): void {
+    router.post(
+        '/cart/items',
+        { product_id: product.id, quantity },
+        { preserveScroll: true, preserveState: true, onFinish },
+    );
 }
 
 export function setQuantity(id: number, quantity: number): void {
-    const lines = readCart().map((line) =>
-        line.id === id ? { ...line, quantity: Math.max(1, Math.min(quantity, Math.max(line.stock, 1))) } : line,
+    router.patch(
+        `/cart/items/${id}`,
+        { quantity },
+        { preserveScroll: true, preserveState: true },
     );
-    writeCart(lines);
 }
 
 export function removeFromCart(id: number): void {
-    writeCart(readCart().filter((line) => line.id !== id));
-}
-
-export function clearCart(): void {
-    writeCart([]);
+    router.delete(`/cart/items/${id}`, { preserveScroll: true, preserveState: true });
 }
 
 export function useCart(): {
@@ -76,24 +47,15 @@ export function useCart(): {
     setQuantity: (id: number, quantity: number) => void;
     remove: (id: number) => void;
 } {
-    const [lines, setLines] = useState<CartLine[]>(readCart);
-
-    useEffect(() => {
-        const sync = () => setLines(readCart());
-        window.addEventListener(EVENT, sync);
-        window.addEventListener('storage', sync);
-        return () => {
-            window.removeEventListener(EVENT, sync);
-            window.removeEventListener('storage', sync);
-        };
-    }, []);
+    const { cart } = usePage<SharedProps>().props;
+    const summary = cart ?? emptyCart;
 
     return {
-        lines,
-        count: lines.reduce((sum, line) => sum + line.quantity, 0),
-        subtotal: lines.reduce((sum, line) => sum + line.price * line.quantity, 0),
-        setQuantity: useCallback((id: number, quantity: number) => setQuantity(id, quantity), []),
-        remove: useCallback((id: number) => removeFromCart(id), []),
+        lines: summary.lines,
+        count: summary.count,
+        subtotal: summary.subtotal,
+        setQuantity,
+        remove: removeFromCart,
     };
 }
 

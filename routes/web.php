@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Customer\AccountController as CustomerAccountController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactPageController as AdminContactPageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FooterController as AdminFooterController;
+use App\Http\Controllers\Admin\HeaderController as AdminHeaderController;
 use App\Http\Controllers\Admin\HomePageController as AdminHomePageController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\NavigationController;
@@ -33,7 +36,11 @@ Route::get('/pages/{slug}', [PageController::class, 'show'])->name('page');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
 
-Route::get('/cart', fn () => inertia('Cart'))->name('cart');
+Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
+Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
+Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/order/{number}/success', [CheckoutController::class, 'success'])->name('order.success');
@@ -67,6 +74,11 @@ Route::prefix('AuthAdmin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'password.check:web'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/header', [AdminHeaderController::class, 'edit'])->name('header.edit');
+        Route::put('/header', [AdminHeaderController::class, 'update'])->name('header.update');
+        Route::get('/footer', [AdminFooterController::class, 'edit'])->name('footer.edit');
+        Route::put('/footer', [AdminFooterController::class, 'update'])->name('footer.update');
 
         Route::get('/home', [AdminHomePageController::class, 'edit'])->name('home.edit');
         Route::put('/home', [AdminHomePageController::class, 'update'])->name('home.update');

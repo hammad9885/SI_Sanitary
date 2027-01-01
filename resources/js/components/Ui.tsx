@@ -66,8 +66,7 @@ export function ProductCard({ product }: { product: Product }) {
                     type="button"
                     disabled={soldOut}
                     onClick={() => {
-                        addToCart(product);
-                        setAdded(true);
+                        addToCart(product, 1, () => setAdded(true));
                     }}
                     className="absolute inset-x-3 bottom-3 z-10 border border-ink bg-white/95 py-2.5 text-[10px] font-semibold tracking-[0.18em] uppercase opacity-0 transition-opacity duration-200 hover:bg-ink hover:text-white group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-40 md:translate-y-1 md:group-hover:translate-y-0"
                 >

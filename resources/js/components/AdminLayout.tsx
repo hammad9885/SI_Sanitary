@@ -27,7 +27,15 @@ const groups: SidebarGroup[] = [
     {
         label: 'Website',
         links: [
-            { href: '/AuthAdmin/navigation', label: 'Menu & Navigation' },
+            {
+                href: '/AuthAdmin/navigation',
+                label: 'Menu & Navigation',
+                children: [
+                    ['/AuthAdmin/navigation', 'Menu & Navigation'],
+                    ['/AuthAdmin/header', 'Header'],
+                    ['/AuthAdmin/footer', 'Footer'],
+                ],
+            },
             { href: '/AuthAdmin/sliders', label: 'Hero Sliders' },
             { href: '/AuthAdmin/categories', label: 'Categories' },
             { href: '/AuthAdmin/products', label: 'Products' },

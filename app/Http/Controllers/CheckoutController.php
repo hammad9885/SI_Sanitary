@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +17,11 @@ class CheckoutController extends Controller
 {
     public function create(): Response
     {
+        $cart = Cart::forCurrentRequest();
+        $payload = CartController::payload($cart);
+
         return Inertia::render('Checkout', [
+            'cart' => $payload,
             'shippingFee' => (float) Setting::get('shipping_fee', '350'),
             'freeShipping' => (float) Setting::get('free_shipping_threshold', '25000'),
         ]);
@@ -33,25 +37,26 @@ class CheckoutController extends Controller
             'city' => ['nullable', 'string', 'max:80'],
             'postal_code' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $products = Product::active()
-            ->whereIn('id', collect($validated['items'])->pluck('id'))
-            ->get()
-            ->keyBy('id');
+        $cart = Cart::forCurrentRequest();
+        abort_unless($cart, 422, 'Your cart is empty.');
 
-        $lines = collect($validated['items'])->map(function (array $item) use ($products) {
-            $product = $products->get($item['id']);
-            abort_if(! $product, 422, 'One of the selected products is no longer available.');
+        $cart->loadMissing(['items.product']);
+        $lines = $cart->items
+            ->filter(fn ($item) => $item->product && $item->product->is_active && $item->product->stock > 0)
+            ->map(function ($item) {
+                $product = $item->product;
+                $quantity = min((int) $item->quantity, max((int) $product->stock, 1));
 
-            return [
-                'product' => $product,
-                'quantity' => (int) $item['quantity'],
-            ];
-        });
+                return [
+                    'product' => $product,
+                    'quantity' => $quantity,
+                ];
+            })
+            ->values();
+
+        abort_if($lines->isEmpty(), 422, 'Your cart is empty.');
 
         $subtotal = $lines->sum(fn (array $line) => (float) $line['product']->price * $line['quantity']);
         $freeShipping = (float) Setting::get('free_shipping_threshold', '25000');
@@ -89,6 +94,10 @@ class CheckoutController extends Controller
                 'image' => $line['product']->image,
             ]);
         }
+
+        // Clear the DB cart after a successful order.
+        $cart->items()->delete();
+        $cart->delete();
 
         // Only the browser that placed this order may open its confirmation page.
         $request->session()->put('recent_order_number', $order->order_number);

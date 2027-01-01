@@ -84,8 +84,7 @@ export default function ProductPage({ product, related, site }: Props) {
                                 type="button"
                                 disabled={product.stock <= 0}
                                 onClick={() => {
-                                    addToCart(product, quantity);
-                                    setAdded(true);
+                                    addToCart(product, quantity, () => setAdded(true));
                                 }}
                                 className="btn btn-dark flex-1 disabled:cursor-not-allowed disabled:opacity-40"
                             >

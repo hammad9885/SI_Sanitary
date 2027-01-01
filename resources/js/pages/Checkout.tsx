@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { useMemo, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import PublicLayout from '@/components/PublicLayout';
 import { Field } from '@/components/Ui';
 import { formatMoney, useCart } from '@/lib/cart';
@@ -20,14 +20,10 @@ export default function Checkout({ site, shippingFee, freeShipping }: Props) {
         city: '',
         postal_code: '',
         notes: '',
-        items: [] as Array<{ id: number; quantity: number }>,
     });
-
-    const items = useMemo(() => lines.map((line) => ({ id: line.id, quantity: line.quantity })), [lines]);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        form.setData('items', items);
         form.post('/checkout');
     };
 
@@ -88,7 +84,7 @@ export default function Checkout({ site, shippingFee, freeShipping }: Props) {
                             </div>
                         </section>
 
-                        {form.errors.items && <p className="bg-red-50 p-3 text-xs text-red-700">{form.errors.items}</p>}
+                        {(form.errors as Record<string, string>).cart && <p className="bg-red-50 p-3 text-xs text-red-700">{(form.errors as Record<string, string>).cart}</p>}
                     </div>
 
                     <aside className="h-fit border border-line bg-smoke p-6 lg:sticky lg:top-28">

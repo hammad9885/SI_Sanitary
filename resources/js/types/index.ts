@@ -123,6 +123,23 @@ export type Customer = {
     created_at?: string;
 };
 
+export type CartLine = {
+    id: number;
+    product_id: number;
+    name: string;
+    slug: string;
+    price: number;
+    image: string;
+    stock: number;
+    quantity: number;
+};
+
+export type CartSummary = {
+    lines: CartLine[];
+    count: number;
+    subtotal: number;
+};
+
 export type Paginated<T> = {
     data: T[];
     links: Array<{ url: string | null; label: string; active: boolean }>;
@@ -140,6 +157,7 @@ export type SharedProps = {
     navigation: NavItem[];
     categories: Category[];
     footerPages: ContentPage[];
+    cart: CartSummary;
     auth: { user: User | null };
     customer: Customer | null;
     flash: { success?: string; error?: string; status?: string };

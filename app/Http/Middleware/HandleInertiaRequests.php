@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\CartController;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\NavigationItem;
 use App\Models\Page;
@@ -33,6 +35,7 @@ class HandleInertiaRequests extends Middleware
                 ->where('show_in_footer', true)
                 ->orderBy('sort_order')
                 ->get(['id', 'title', 'slug']),
+            'cart' => fn () => CartController::payload(Cart::forCurrentRequest()),
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
