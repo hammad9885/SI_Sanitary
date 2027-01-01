@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import SiteLogo from '@/components/SiteLogo';
 import SocialIcon from '@/components/SocialIcon';
@@ -183,9 +183,17 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const whatsappFloatShow = flag('whatsapp_float_show', true);
 
     const footerLinkClass = `hover:text-white ${footerLinkBorder ? 'footer-link' : ''}`;
+    const extraIconShow = flag('header_extra_icon_show', false);
+    const extraIcon = site.header_extra_icon || 'phone';
+    const extraIconLink = site.header_extra_icon_link || '';
+    const extraIconLabel = site.header_extra_icon_label || 'Contact';
 
     return (
         <div className={`flex min-h-screen flex-col bg-white ${headerLinkBorder ? '' : 'no-header-link-border'} ${footerLinkBorder ? 'footer-link-border' : ''}`}>
+            <Head>
+                {site.meta_description ? <meta name="description" content={site.meta_description} head-key="site-description" /> : null}
+                {site.meta_keywords ? <meta name="keywords" content={site.meta_keywords} head-key="site-keywords" /> : null}
+            </Head>
             {topbarShow && (
                 <div className="bg-ink py-2 text-center text-[10px] font-medium tracking-[0.22em] text-white/70 uppercase">
                     {site.tagline || 'Sanitary ware & bathroom fittings'}
@@ -201,6 +209,18 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <DesktopNav items={navigation} />
 
                     <div className="flex items-center gap-4">
+                        {extraIconShow && extraIconLink && (
+                            <a
+                                href={extraIconLink}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={extraIconLabel}
+                                title={extraIconLabel}
+                                className="p-1 text-ink"
+                            >
+                                <SocialIcon name={extraIcon} className="h-5 w-5" />
+                            </a>
+                        )}
                         {searchShow && (
                             <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label="Search" className="p-1 text-ink">
                                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

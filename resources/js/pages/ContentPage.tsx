@@ -8,7 +8,7 @@ export default function ContentPageView({ page, footerPages, site }: Props) {
     return (
         <PublicLayout>
             <Head title={page.title}>
-                <meta name="description" content={page.meta_description || ''} />
+                <meta name="description" content={page.meta_description || ''} head-key="site-description" />
             </Head>
             <div className="border-b border-line bg-smoke">
                 <div className="container-site py-14 md:py-20">
