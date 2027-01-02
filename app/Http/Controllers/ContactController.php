@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
 use App\Models\Setting;
+use App\Support\StoreNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +27,9 @@ class ContactController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        Inquiry::create($validated);
+        $inquiry = Inquiry::create($validated);
+
+        StoreNotifications::inquiryReceived($inquiry);
 
         return back()->with('success', Setting::get('contact_success_message', 'Thank you — your message has been received.'));
     }

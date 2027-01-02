@@ -185,7 +185,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const footerLinkClass = `hover:text-white ${footerLinkBorder ? 'footer-link' : ''}`;
     const extraIconShow = flag('header_extra_icon_show', false);
     const extraIcon = site.header_extra_icon || 'phone';
-    const extraIconLink = site.header_extra_icon_link || '';
+    const extraIconLink = site.header_extra_icon_link || (extraIcon === 'whatsapp' ? site.whatsapp : '');
     const extraIconLabel = site.header_extra_icon_label || 'Contact';
 
     return (

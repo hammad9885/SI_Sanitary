@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Support\SecureAuth;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureAuthRateLimiting();
+    }
+
+    /** Limits repeated login attempts against a single email even from different IPs. */
+    protected function configureAuthRateLimiting(): void
+    {
+        RateLimiter::for('auth-account', function (Request $request): Limit {
+            return Limit::perMinute(10)->by(SecureAuth::throttleKey($request));
+        });
     }
 
     /**

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\SecureAuth;
+use App\Support\StoreNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +15,7 @@ class AuthController extends Controller
 {
     public function showLogin(): Response|RedirectResponse
     {
-        if (Auth::check()) {
+        if (Auth::guard('web')->check()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -22,14 +24,11 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        /** @var \App\Models\User|null $user */
+        $user = SecureAuth::attempt($request, 'web');
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-            $request->session()->forget('password_hash_web');
+        if ($user !== null) {
+            StoreNotifications::adminLogin($user, $request);
 
             return redirect()->intended(route('admin.dashboard'));
         }
@@ -41,7 +40,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
 
         // Keep any customer session in the same browser alive; only this guard ends.
         $request->session()->forget('password_hash_web', 'recent_order_number');

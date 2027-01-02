@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\SecureAuth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -26,7 +27,11 @@ class ProfileController extends Controller
 
         $rules = [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
+            'email' => [
+                'required', 'string', 'max:150', 'email:rfc',
+                SecureAuth::noControlCharacters(),
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
 

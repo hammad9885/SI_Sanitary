@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
-use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Setting;
+use App\Support\StoreNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,10 +63,10 @@ class CheckoutController extends Controller
         $shipping = $subtotal >= $freeShipping ? 0 : (float) Setting::get('shipping_fee', '350');
         $total = $subtotal + $shipping;
 
-        // Link to the signed-in customer, or to an existing account with this email.
-        // Guest orders with an unregistered email stay tied to the placing browser only.
-        $customerId = Auth::guard('customer')->id()
-            ?? Customer::where('email', $validated['email'])->value('id');
+        // An order belongs only to the signed-in customer who placed it.
+        // A guest order stays tied to the placing browser and can never be
+        // attached to another customer's account through the checkout email.
+        $customerId = Auth::guard('customer')->id();
 
         $order = Order::create([
             'customer_id' => $customerId,
@@ -99,6 +99,9 @@ class CheckoutController extends Controller
         $cart->items()->delete();
         $cart->delete();
 
+        // Send complete order details to the owner email and WhatsApp number.
+        StoreNotifications::orderPlaced($order);
+
         // Only the browser that placed this order may open its confirmation page.
         $request->session()->put('recent_order_number', $order->order_number);
 
@@ -109,12 +112,13 @@ class CheckoutController extends Controller
     {
         $order = Order::where('order_number', $number)->firstOrFail();
 
-        $placedHere = $request->session()->get('recent_order_number') === $number;
-        $belongsToCustomer = Auth::guard('customer')->check()
-            && $order->customer_id !== null
-            && $order->customer_id === Auth::guard('customer')->id();
+        $customerId = Auth::guard('customer')->id();
+        $belongsToCustomer = $customerId !== null && $order->customer_id === $customerId;
+        $placedHereByGuest = $customerId === null
+            && $order->customer_id === null
+            && $request->session()->get('recent_order_number') === $number;
 
-        abort_unless($placedHere || $belongsToCustomer, 404);
+        abort_unless($belongsToCustomer || $placedHereByGuest, 404);
 
         return Inertia::render('OrderSuccess', ['order' => $order->load('items')]);
     }

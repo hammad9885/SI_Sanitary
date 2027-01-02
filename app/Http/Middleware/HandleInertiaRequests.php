@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\Setting;
+use App\Support\StoreNotifications;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Middleware;
@@ -28,7 +29,15 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => Setting::get('site_name', config('app.name', 'Laravel')),
-            'site' => fn () => Setting::allValues(),
+            'site' => function () {
+                $values = Setting::allValues();
+                $whatsappUrl = StoreNotifications::whatsappUrl();
+                if ($whatsappUrl !== '') {
+                    $values['whatsapp'] = $whatsappUrl;
+                }
+
+                return $values;
+            },
             'navigation' => fn () => NavigationItem::tree(),
             'categories' => fn () => Category::active()->ordered()->get(),
             'footerPages' => fn () => Page::where('is_active', true)

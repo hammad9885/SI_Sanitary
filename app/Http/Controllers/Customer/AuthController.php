@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Support\SecureAuth;
+use App\Support\StoreNotifications;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,14 +31,11 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        /** @var \App\Models\Customer|null $customer */
+        $customer = SecureAuth::attempt($request, 'customer');
 
-        if (Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-            $request->session()->forget('password_hash_customer');
+        if ($customer !== null) {
+            StoreNotifications::customerLogin($customer, $request);
 
             return redirect()->route('customer.account')
                 ->with('success', 'Welcome back.');
@@ -56,18 +57,31 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $passwordRules = ['required', 'string', 'min:8', 'confirmed'];
+        if ($defaults = PasswordRule::defaults()) {
+            $passwordRules[] = $defaults;
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150', 'unique:customers,email'],
+            'email' => [
+                'required', 'string', 'max:150', 'email:rfc',
+                SecureAuth::noControlCharacters(),
+                Rule::unique('customers', 'email'),
+            ],
             'phone' => ['nullable', 'string', 'max:30'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => $passwordRules,
         ]);
 
         $customer = Customer::create($data);
 
         Auth::guard('customer')->login($customer);
         $request->session()->regenerate();
-        $request->session()->forget('password_hash_customer');
+        $request->session()->regenerateToken();
+        $request->session()->forget('password_hash_customer', 'recent_order_number');
+        SecureAuth::clearAccountThrottle($request);
+
+        StoreNotifications::customerRegistered($customer, $request);
 
         return redirect()->route('customer.account')
             ->with('success', 'Your account is ready.');
@@ -92,9 +106,13 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request): RedirectResponse
     {
-        $request->validate(['email' => ['required', 'email']]);
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'max:150', 'email:rfc', SecureAuth::noControlCharacters()],
+        ]);
 
-        $status = Password::broker('customers')->sendResetLink($request->only('email'));
+        $status = Password::broker('customers')->sendResetLink([
+            'email' => SecureAuth::safeEmail($validated['email']),
+        ]);
 
         return $status === Password::RESET_LINK_SENT
             ? back()->with('status', __($status))
@@ -104,21 +122,26 @@ class AuthController extends Controller
     public function showResetPassword(Request $request, string $token): Response
     {
         return Inertia::render('customer/ResetPassword', [
-            'token' => $token,
-            'email' => $request->string('email')->toString(),
+            'token' => mb_substr($token, 0, 255),
+            'email' => SecureAuth::safeEmail($request->query('email')),
         ]);
     }
 
     public function resetPassword(Request $request): RedirectResponse
     {
-        $request->validate([
-            'token' => ['required', 'string'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        $passwordRules = ['required', 'string', 'min:8', 'confirmed'];
+        if ($defaults = PasswordRule::defaults()) {
+            $passwordRules[] = $defaults;
+        }
+
+        $validated = $request->validate([
+            'token' => ['required', 'string', 'max:255', SecureAuth::noControlCharacters()],
+            'email' => ['required', 'string', 'max:150', 'email:rfc', SecureAuth::noControlCharacters()],
+            'password' => $passwordRules,
         ]);
 
         $status = Password::broker('customers')->reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
+            $validated,
             function (Customer $customer, string $password): void {
                 $customer->forceFill([
                     'password' => Hash::make($password),

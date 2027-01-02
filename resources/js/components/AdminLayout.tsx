@@ -34,6 +34,7 @@ const groups: SidebarGroup[] = [
                     ['/AuthAdmin/navigation', 'Menu & Navigation'],
                     ['/AuthAdmin/header', 'Header'],
                     ['/AuthAdmin/footer', 'Footer'],
+                    ['/AuthAdmin/whatsapp', 'WhatsApp'],
                 ],
             },
             { href: '/AuthAdmin/sliders', label: 'Hero Sliders' },

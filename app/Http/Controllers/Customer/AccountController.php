@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Support\SecureAuth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +36,11 @@ class AccountController extends Controller
 
         $rules = [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150', 'unique:customers,email,'.$customer->id],
+            'email' => [
+                'required', 'string', 'max:150', 'email:rfc',
+                SecureAuth::noControlCharacters(),
+                Rule::unique('customers', 'email')->ignore($customer->id),
+            ],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];

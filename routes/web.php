@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SliderController;
+use App\Http\Controllers\Admin\WhatsAppController as AdminWhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 /* ------------------------------ Storefront ------------------------------ */
@@ -48,16 +49,16 @@ Route::get('/order/{number}/success', [CheckoutController::class, 'success'])->n
 /* -------------------------- Customer accounts ---------------------------- */
 
 Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
-Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:6,1')->name('customer.login.submit');
+Route::post('/login', [CustomerAuthController::class, 'login'])->middleware(['throttle:6,1', 'throttle:auth-account'])->name('customer.login.submit');
 Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('customer.register');
-Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:6,1')->name('customer.register.submit');
+Route::post('/register', [CustomerAuthController::class, 'register'])->middleware(['throttle:6,1', 'throttle:auth-account'])->name('customer.register.submit');
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('customer.logout');
 
 Route::get('/forgot-password', [CustomerAuthController::class, 'showForgotPassword'])->name('customer.password.request');
-Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLink'])->middleware('throttle:3,1')->name('customer.password.email');
+Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLink'])->middleware(['throttle:3,1', 'throttle:auth-account'])->name('customer.password.email');
 // Laravel's password-reset notification resolves the default "password.reset" name.
 Route::get('/reset-password/{token}', [CustomerAuthController::class, 'showResetPassword'])->name('password.reset');
-Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->middleware('throttle:6,1')->name('customer.password.update');
+Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->middleware(['throttle:6,1', 'throttle:auth-account'])->name('customer.password.update');
 
 Route::middleware(['customer.auth', 'password.check:customer'])->group(function () {
     Route::get('/account', [CustomerAccountController::class, 'index'])->name('customer.account');
@@ -69,7 +70,7 @@ Route::middleware(['customer.auth', 'password.check:customer'])->group(function 
 Route::prefix('AuthAdmin')->name('admin.')->group(function () {
     Route::get('/', fn () => redirect()->route('admin.login'));
     Route::get('/Login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/Login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+    Route::post('/Login', [AuthController::class, 'login'])->middleware(['throttle:6,1', 'throttle:auth-account'])->name('login.submit');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::middleware(['auth', 'password.check:web'])->group(function () {
@@ -133,6 +134,15 @@ Route::prefix('AuthAdmin')->name('admin.')->group(function () {
             Route::post('/{inquiry}/read', [InquiryController::class, 'markRead'])->name('read');
             Route::delete('/{inquiry}', [InquiryController::class, 'destroy'])->name('destroy');
         });
+
+        Route::get('/whatsapp', [AdminWhatsAppController::class, 'edit'])->name('get-WhatsApp');
+        Route::put('/whatsapp', [AdminWhatsAppController::class, 'update'])->name('put-WhatsApp');
+        Route::post('/whatsapp/test', [AdminWhatsAppController::class, 'test'])->name('post-WhatsAppTest');
+
+        // Named get-/put-/post- API endpoints for the WhatsApp notification settings.
+        Route::get('/api/get-WhatsApp', [AdminWhatsAppController::class, 'show'])->name('api.get-WhatsApp');
+        Route::put('/api/put-WhatsApp', [AdminWhatsAppController::class, 'saveApi'])->name('api.put-WhatsApp');
+        Route::post('/api/post-WhatsAppTest', [AdminWhatsAppController::class, 'test'])->name('api.post-WhatsAppTest');
 
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
