@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\NavigationItem;
@@ -9,10 +10,10 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Slider;
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,7 +21,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        User::updateOrCreate(
+        Admin::updateOrCreate(
             ['email' => 'admin@aquaform.pk'],
             ['name' => 'Site Admin', 'password' => Hash::make('admin12345')],
         );
@@ -81,8 +82,6 @@ class DatabaseSeeder extends Seeder
             Setting::set($key, $value);
         }
 
-
-
         $categories = [
             ['Toilets', 'toilets', 'Water-efficient toilets in sculptural silhouettes.', 'toilet'],
             ['Basins', 'basins', 'Counter, wall and pedestal basins for every space.', 'basin'],
@@ -131,7 +130,7 @@ class DatabaseSeeder extends Seeder
         foreach ($products as $index => $product) {
             [$name, $categorySlug, $price, $compare, $image, $description, $spec1, $spec2, $spec3] = $product;
             Product::updateOrCreate(
-                ['slug' => \Illuminate\Support\Str::slug($name)],
+                ['slug' => Str::slug($name)],
                 [
                     'category_id' => $categoryIds[$categorySlug],
                     'name' => $name,

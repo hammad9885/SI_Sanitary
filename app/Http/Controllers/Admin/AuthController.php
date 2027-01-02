@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Support\SecureAuth;
 use App\Support\StoreNotifications;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +16,7 @@ class AuthController extends Controller
 {
     public function showLogin(): Response|RedirectResponse
     {
-        if (Auth::guard('web')->check()) {
+        if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -24,11 +25,11 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        /** @var \App\Models\User|null $user */
-        $user = SecureAuth::attempt($request, 'web');
+        /** @var Admin|null $admin */
+        $admin = SecureAuth::attempt($request, 'admin');
 
-        if ($user !== null) {
-            StoreNotifications::adminLogin($user, $request);
+        if ($admin !== null) {
+            StoreNotifications::adminLogin($admin, $request);
 
             return redirect()->intended(route('admin.dashboard'));
         }
@@ -40,10 +41,10 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        Auth::guard('admin')->logout();
 
         // Keep any customer session in the same browser alive; only this guard ends.
-        $request->session()->forget('password_hash_web', 'recent_order_number');
+        $request->session()->forget(['password_hash_admin', 'recent_order_number']);
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 

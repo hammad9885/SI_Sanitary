@@ -3,13 +3,13 @@
 namespace App\Support;
 
 use App\Mail\ActivityNotification;
+use App\Models\Admin;
 use App\Models\Customer;
 use App\Models\Inquiry;
 use App\Models\LoginLog;
 use App\Models\NotificationLog;
 use App\Models\Order;
 use App\Models\Setting;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -199,9 +199,9 @@ class StoreNotifications
         self::send('register', 'New customer: '.$customer->name, self::format($details), $details);
     }
 
-    public static function adminLogin(User $user, Request $request): void
+    public static function adminLogin(Admin $admin, Request $request): void
     {
-        self::recordLogin('admin', $user->id, null, $user->email, 'success', $request);
+        self::recordLogin('admin', $admin->id, null, $admin->email, 'success', $request);
 
         if (! self::enabled('admin_login')) {
             return;
@@ -209,13 +209,13 @@ class StoreNotifications
 
         $details = [
             'Event' => 'Admin login',
-            'Name' => $user->name,
-            'Email' => $user->email,
+            'Name' => $admin->name,
+            'Email' => $admin->email,
             'IP address' => $request->ip(),
             'Time' => now()->format('Y-m-d H:i:s'),
         ];
 
-        self::send('admin_login', 'Admin login: '.$user->name, self::format($details), $details);
+        self::send('admin_login', 'Admin login: '.$admin->name, self::format($details), $details);
     }
 
     public static function orderPlaced(Order $order): void

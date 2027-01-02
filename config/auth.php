@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Admin;
 use App\Models\Customer;
 use App\Models\User;
 
@@ -44,6 +45,12 @@ return [
             'provider' => 'users',
         ],
 
+        // Dedicated admin panel guard backed by the separate `admins` table.
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'admins',
+        ],
+
         'customer' => [
             'driver' => 'session',
             'provider' => 'customers',
@@ -71,6 +78,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'admins' => [
+            'driver' => 'eloquent',
+            'model' => Admin::class,
         ],
 
         'customers' => [

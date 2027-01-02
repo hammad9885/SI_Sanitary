@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Admin;
 use App\Models\Customer;
 use App\Models\User;
 use Closure;
@@ -77,6 +78,7 @@ class SecureAuth
         $credentials = self::credentials($request);
         $model = match ($guard) {
             'web' => User::class,
+            'admin' => Admin::class,
             'customer' => Customer::class,
             default => throw new InvalidArgumentException('Unsupported authentication guard: '.$guard),
         };
@@ -97,7 +99,7 @@ class SecureAuth
         $request->session()->regenerate();
         $request->session()->regenerateToken();
         // Never carry a previous browser session's order confirmation into a new login.
-        $request->session()->forget('password_hash_'.$guard, 'recent_order_number');
+        $request->session()->forget(['password_hash_'.$guard, 'recent_order_number']);
         self::clearAccountThrottle($request);
 
         $user = Auth::guard($guard)->user();

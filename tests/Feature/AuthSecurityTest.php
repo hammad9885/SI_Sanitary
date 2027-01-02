@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\User;
@@ -34,13 +35,40 @@ class AuthSecurityTest extends TestCase
         RateLimiter::clear('auth-account:'.sha1('buyer@example.com'));
     }
 
+    /**
+     * Production keeps the legacy users row (and login_logs.user_id foreign
+     * key) while the dedicated admins table drives admin authentication.
+     * Mirror that shape in tests with matching ids.
+     *
+     * @return array{0: User, 1: Admin}
+     */
+    private function createAdmin(string $email = 'owner@example.com', string $password = 'RealPass@123', string $name = 'Admin'): array
+    {
+        $user = User::create(['name' => $name, 'email' => $email, 'password' => Hash::make($password)]);
+        $admin = Admin::create(['name' => $name, 'email' => $email, 'password' => Hash::make($password)]);
+
+        return [$user, $admin];
+    }
+
+    public function test_admin_uses_dedicated_admins_table_and_guard(): void
+    {
+        [$user, $admin] = $this->createAdmin();
+
+        $this->assertSame('admins', config('auth.guards.admin.provider'));
+        $this->assertSame(Admin::class, config('auth.providers.admins.model'));
+
+        // The admin guard authenticates the admins table.
+        $this->assertTrue(Auth::guard('admin')->attempt(['email' => $user->email, 'password' => 'RealPass@123']));
+        $this->assertSame($admin->id, Auth::guard('admin')->id());
+        Auth::guard('admin')->logout();
+
+        // The legacy web guard is not the admin panel guard.
+        $this->assertFalse(Auth::guard('web')->check());
+    }
+
     public function test_admin_login_rejects_sql_injection_payloads(): void
     {
-        $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('RealPass@123'),
-        ]);
+        [$admin] = $this->createAdmin();
 
         foreach (self::INJECTION_PAYLOADS as $i => $payload) {
             $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.'.($i + 1)])
@@ -50,21 +78,17 @@ class AuthSecurityTest extends TestCase
                     'password' => 'anything',
                 ]);
 
-            $this->assertFalse(Auth::guard('web')->check(), 'SQLi payload authenticated: '.$payload);
+            $this->assertFalse(Auth::guard('admin')->check(), 'SQLi payload authenticated: '.$payload);
             $this->assertFalse(Auth::guard('customer')->check(), 'Customer guard authenticated by admin SQLi: '.$payload);
         }
 
-        $this->assertDatabaseHas('users', ['id' => $admin->id, 'email' => 'owner@example.com']);
-        $this->assertSame(1, User::query()->count());
+        $this->assertDatabaseHas('admins', ['id' => $admin->id, 'email' => 'owner@example.com']);
+        $this->assertSame(1, Admin::query()->count());
     }
 
     public function test_admin_login_rejects_injection_in_password_field(): void
     {
-        User::create([
-            'name' => 'Admin',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('RealPass@123'),
-        ]);
+        $this->createAdmin();
 
         foreach (self::INJECTION_PAYLOADS as $i => $payload) {
             $this->withServerVariables(['REMOTE_ADDR' => '10.20.0.'.($i + 1)])
@@ -74,7 +98,7 @@ class AuthSecurityTest extends TestCase
                     'password' => $payload,
                 ]);
 
-            $this->assertFalse(Auth::guard('web')->check());
+            $this->assertFalse(Auth::guard('admin')->check());
         }
     }
 
@@ -95,7 +119,7 @@ class AuthSecurityTest extends TestCase
                 ]);
 
             $this->assertFalse(Auth::guard('customer')->check(), 'SQLi payload authenticated: '.$payload);
-            $this->assertFalse(Auth::guard('web')->check(), 'Admin guard authenticated by customer SQLi: '.$payload);
+            $this->assertFalse(Auth::guard('admin')->check(), 'Admin guard authenticated by customer SQLi: '.$payload);
         }
 
         $this->assertDatabaseHas('customers', ['id' => $customer->id, 'email' => 'buyer@example.com']);
@@ -161,11 +185,7 @@ class AuthSecurityTest extends TestCase
 
     public function test_valid_admin_login_regenerates_session_and_sets_security_headers(): void
     {
-        $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('RealPass@123'),
-        ]);
+        [$legacyUser, $admin] = $this->createAdmin();
 
         $response = $this->get('/AuthAdmin/Login')->assertOk();
         $response->assertHeader('X-Frame-Options', 'DENY');
@@ -180,25 +200,47 @@ class AuthSecurityTest extends TestCase
             'password' => 'RealPass@123',
         ])->assertRedirect('/AuthAdmin/dashboard');
 
-        $this->assertTrue(Auth::guard('web')->check());
-        $this->assertSame($admin->id, Auth::guard('web')->id());
+        $this->assertTrue(Auth::guard('admin')->check());
+        $this->assertSame($admin->id, Auth::guard('admin')->id());
         $this->assertNotSame($oldSessionId, session()->getId());
-        $this->assertSame($admin->getAuthPassword(), session()->get('password_hash_web'));
+        $this->assertSame($admin->getAuthPassword(), session()->get('password_hash_admin'));
         $this->assertDatabaseHas('login_logs', ['guard' => 'admin', 'user_id' => $admin->id, 'status' => 'success']);
         $this->assertDatabaseHas('notification_logs', ['channel' => 'email', 'event' => 'admin_login']);
 
         $this->get('/AuthAdmin/dashboard')->assertOk();
         $this->post('/AuthAdmin/logout')->assertRedirect('/AuthAdmin/Login');
+        $this->assertFalse(Auth::guard('admin')->check());
+    }
+
+    public function test_normal_customer_cannot_sign_into_admin_panel_even_with_admin_url(): void
+    {
+        $this->createAdmin();
+        Customer::create([
+            'name' => 'Buyer',
+            'email' => 'buyer@example.com',
+            'password' => Hash::make('SharedPass@123'),
+        ]);
+
+        // Customer credentials are rejected by the admin login endpoint.
+        $this->from('/AuthAdmin/Login')->post('/AuthAdmin/Login', [
+            'email' => 'buyer@example.com',
+            'password' => 'SharedPass@123',
+        ])->assertRedirect('/AuthAdmin/Login');
+
+        $this->assertFalse(Auth::guard('admin')->check());
         $this->assertFalse(Auth::guard('web')->check());
+
+        // Even with a customer session, every admin route stays blocked.
+        $this->actingAs(Customer::where('email', 'buyer@example.com')->firstOrFail(), 'customer');
+        $this->get('/AuthAdmin/dashboard')->assertRedirect('/AuthAdmin/Login');
+        $this->get('/AuthAdmin/products')->assertRedirect('/AuthAdmin/Login');
+        $this->get('/AuthAdmin/orders')->assertRedirect('/AuthAdmin/Login');
+        $this->assertFalse(Auth::guard('admin')->check());
     }
 
     public function test_guards_are_isolated_between_customers_and_admins(): void
     {
-        $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('SharedPass@123'),
-        ]);
+        [$legacyUser, $admin] = $this->createAdmin('owner@example.com', 'SharedPass@123');
         $customer = Customer::create([
             'name' => 'Buyer',
             'email' => 'buyer@example.com',
@@ -211,7 +253,7 @@ class AuthSecurityTest extends TestCase
             'password' => 'SharedPass@123',
         ])->assertRedirect('/account');
         $this->assertTrue(Auth::guard('customer')->check());
-        $this->assertFalse(Auth::guard('web')->check());
+        $this->assertFalse(Auth::guard('admin')->check());
         $this->get('/AuthAdmin/dashboard')->assertRedirect('/AuthAdmin/Login');
 
         // Admin credentials must never authenticate the customer guard.
@@ -221,16 +263,16 @@ class AuthSecurityTest extends TestCase
             'password' => 'SharedPass@123',
         ])->assertRedirect('/login');
         $this->assertFalse(Auth::guard('customer')->check());
-        $this->assertFalse(Auth::guard('web')->check());
+        $this->assertFalse(Auth::guard('admin')->check());
 
         // A real admin can only use the admin guard.
         $this->from('/AuthAdmin/Login')->post('/AuthAdmin/Login', [
             'email' => 'owner@example.com',
             'password' => 'SharedPass@123',
         ])->assertRedirect('/AuthAdmin/dashboard');
-        $this->assertTrue(Auth::guard('web')->check());
+        $this->assertTrue(Auth::guard('admin')->check());
         $this->assertFalse(Auth::guard('customer')->check());
-        $this->assertSame($admin->id, Auth::guard('web')->id());
+        $this->assertSame($admin->id, Auth::guard('admin')->id());
 
         // Customer credentials must never authenticate the admin guard.
         $this->post('/AuthAdmin/logout')->assertRedirect('/AuthAdmin/Login');
@@ -238,18 +280,14 @@ class AuthSecurityTest extends TestCase
             'email' => 'buyer@example.com',
             'password' => 'SharedPass@123',
         ])->assertRedirect('/AuthAdmin/Login');
-        $this->assertFalse(Auth::guard('web')->check());
+        $this->assertFalse(Auth::guard('admin')->check());
         $this->assertFalse(Auth::guard('customer')->check());
-        $this->assertNotSame($customer->id, Auth::guard('web')->id());
+        $this->assertNotSame($customer->id, Auth::guard('admin')->id());
     }
 
     public function test_repeated_attempts_against_one_email_are_throttled_across_ips(): void
     {
-        User::create([
-            'name' => 'Admin',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('RealPass@123'),
-        ]);
+        $this->createAdmin();
 
         for ($i = 1; $i <= 10; $i++) {
             $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.'.$i])
@@ -267,16 +305,12 @@ class AuthSecurityTest extends TestCase
                 'password' => 'RealPass@123',
             ])->assertStatus(429);
 
-        $this->assertFalse(Auth::guard('web')->check());
+        $this->assertFalse(Auth::guard('admin')->check());
     }
 
     public function test_customer_login_keeps_admin_session_alive(): void
     {
-        User::create([
-            'name' => 'Admin',
-            'email' => 'owner@example.com',
-            'password' => Hash::make('RealPass@123'),
-        ]);
+        $this->createAdmin();
         Customer::create([
             'name' => 'Buyer',
             'email' => 'buyer@example.com',
@@ -293,12 +327,12 @@ class AuthSecurityTest extends TestCase
             'password' => 'BuyerPass@123',
         ])->assertRedirect('/account');
 
-        $this->assertTrue(Auth::guard('web')->check());
+        $this->assertTrue(Auth::guard('admin')->check());
         $this->assertTrue(Auth::guard('customer')->check());
 
         $this->post('/logout')->assertRedirect('/');
         $this->assertFalse(Auth::guard('customer')->check());
-        $this->assertTrue(Auth::guard('web')->check());
+        $this->assertTrue(Auth::guard('admin')->check());
     }
 
     public function test_customers_cannot_view_each_others_orders_or_account_data(): void
@@ -381,8 +415,6 @@ class AuthSecurityTest extends TestCase
     {
         $victim = Customer::create(['name' => 'Victim', 'email' => 'victim@example.com', 'password' => 'PassV@12345']);
 
-        // No cart lines means checkout will fail validation before create; this asserts no linkage side-effect is possible
-        // by checking the DB constraint/logic directly via the controller's rule.
         $order = Order::create([
             'customer_id' => null,
             'order_number' => 'AF-GUESTONLY',

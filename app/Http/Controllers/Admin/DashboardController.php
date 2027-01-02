@@ -7,7 +7,7 @@ use App\Models\Category;
 use App\Models\Inquiry;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,7 +27,7 @@ class DashboardController extends Controller
             'recentOrders' => Order::latest()->take(6)->get(['id', 'order_number', 'customer_name', 'total', 'status', 'created_at']),
             'recentInquiries' => Inquiry::latest()->take(4)->get(['id', 'name', 'subject', 'is_read', 'created_at']),
             'lowStock' => Product::where('stock', '<', 10)->orderBy('stock')->take(5)->get(['id', 'name', 'stock']),
-            'adminName' => User::find(auth()->id())?->name ?? 'Admin',
+            'adminName' => Auth::guard('admin')->user()->name ?? 'Admin',
         ]);
     }
 }

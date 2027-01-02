@@ -73,7 +73,7 @@ Route::prefix('AuthAdmin')->name('admin.')->group(function () {
     Route::post('/Login', [AuthController::class, 'login'])->middleware(['throttle:6,1', 'throttle:auth-account'])->name('login.submit');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::middleware(['auth', 'password.check:web'])->group(function () {
+    Route::middleware(['auth:admin', 'password.check:admin'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/header', [AdminHeaderController::class, 'edit'])->name('header.edit');
